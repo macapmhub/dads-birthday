@@ -61,7 +61,7 @@ describe('recuerdo: validación', () => {
   })
 
   it('exige texto alternativo en la imagen', () => {
-    const imagen = getField(recuerdo, 'imagen') as {fields: {name: string}[]}
+    const imagen = getField(recuerdo, 'imagen') as unknown as {fields: {name: string}[]}
     const alt = imagen.fields.find((f) => f.name === 'alt')!
     expect(runValidation(alt, undefined)).not.toHaveLength(0)
     expect(runValidation(alt, 'Papá sonriendo')).toHaveLength(0)
@@ -84,7 +84,7 @@ describe('cancion: validación', () => {
   })
 
   it('restringe el selector de archivos a audio/mpeg', () => {
-    const archivo = getField(cancion, 'archivoAudio') as {options: {accept: string}}
+    const archivo = getField(cancion, 'archivoAudio') as unknown as {options: {accept: string}}
     expect(archivo.options.accept).toBe('audio/mpeg')
   })
 
