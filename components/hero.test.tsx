@@ -46,3 +46,16 @@ describe("Hero", () => {
     expect(container.querySelector("p")).toBeNull();
   });
 });
+
+describe("Hero: frase introductoria", () => {
+  it("el subtítulo se muestra en cursiva suave y el espaciado es compacto", () => {
+    const { container } = render(<Hero subtitulo="Una frase cálida" />);
+    const p = container.querySelector("p")!;
+    expect(p.className).toContain("italic");
+    expect(p.className).toContain("font-serif");
+    expect(p.className).toContain("text-stone-600");
+    const section = container.querySelector("section")!;
+    for (const c of ["pt-16", "pb-6", "sm:pt-20", "sm:pb-8"]) expect(section.className).toContain(c);
+    expect(section.className).not.toContain("min-h-screen");
+  });
+});

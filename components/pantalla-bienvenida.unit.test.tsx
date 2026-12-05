@@ -33,11 +33,11 @@ describe('PantallaBienvenida unit tests', () => {
     expect(screen.getByRole('button')).toBeTruthy()
   })
 
-  it('uses the default text "Ver tu sorpresa" when none is configured (Req 1.3)', () => {
-    expect(TEXTO_ENTRADA_POR_DEFECTO).toBe('Ver tu sorpresa')
+  it('uses the default text "Abrir mi carta" when none is configured (Req 1.3)', () => {
+    expect(TEXTO_ENTRADA_POR_DEFECTO).toBe('Abrir mi carta')
     for (const valor of [undefined, null, '', '   ']) {
       const { unmount } = render(<PantallaBienvenida textoPantallaBienvenida={valor} />)
-      expect(screen.getByRole('button').textContent).toBe('Ver tu sorpresa')
+      expect(screen.getByRole('button').textContent).toBe('Abrir mi carta')
       unmount()
     }
   })

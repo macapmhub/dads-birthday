@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Caveat, Lora } from "next/font/google";
+import { Caveat, Plus_Jakarta_Sans, Playfair_Display } from "next/font/google";
 import { cacheTag } from "next/cache";
 import "./globals.css";
 import { ReproductorProvider } from "@/components/reproductor/reproductor-provider";
@@ -8,14 +8,23 @@ import { client } from "@/lib/sanity/client";
 import { cancionesQuery, TAGS } from "@/lib/sanity/queries";
 import type { Cancion } from "@/lib/sanity/types";
 
+// Notas manuscritas breves y firmas.
 const handwritten = Caveat({
   variable: "--font-handwritten",
   subsets: ["latin"],
   display: "swap",
 });
 
-const reading = Lora({
-  variable: "--font-reading",
+// Textos largos y lectura comoda.
+const reading = Plus_Jakarta_Sans({
+  variable: "--font-jakarta",
+  subsets: ["latin"],
+  display: "swap",
+});
+
+// Titulos principales.
+const display = Playfair_Display({
+  variable: "--font-playfair",
   subsets: ["latin"],
   display: "swap",
 });
@@ -41,9 +50,9 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="es"
-      className={`${handwritten.variable} ${reading.variable} h-full antialiased`}
+      className={`${handwritten.variable} ${reading.variable} ${display.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">
+      <body className="min-h-full flex flex-col overflow-x-clip">
         <ReproductorProvider songs={songs}>
           <ReproductorUI />
           {children}
@@ -52,4 +61,3 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
     </html>
   );
 }
-

@@ -4,30 +4,44 @@ import { useEffect, useId, useRef } from "react";
 import Image from "next/image";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { PortableText } from "@portabletext/react";
+import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import type { RecuerdoViewModel } from "@/lib/sanity/types";
+import { portableTextComponents } from "@/components/portable-text-components";
+import { FotoPendiente } from "./foto-pendiente";
 
 export interface ModalDetalleProps {
   /** Recuerdo to show; `null` keeps the modal closed. */
   recuerdo: RecuerdoViewModel | null;
   onClose: () => void;
+  /** Cuando existen, se muestran las flechas y funcionan ArrowLeft / ArrowRight. */
+  onPrev?: () => void;
+  onNext?: () => void;
 }
 
 const FOCUSABLE =
   'a[href], button:not([disabled]), textarea, input, select, [tabindex]:not([tabindex="-1"])';
 
-export function ModalDetalle({ recuerdo, onClose }: ModalDetalleProps) {
+/** Botones circulares calidos (X, <, >). */
+const CONTROL =
+  "flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-amber-900/15 bg-[#FCF9F2]/95 text-stone-700 shadow-sm transition-all hover:bg-amber-50 hover:text-amber-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-800";
+
+export function ModalDetalle({ recuerdo, onClose, onPrev, onNext }: ModalDetalleProps) {
   const reduceMotion = useReducedMotion();
   const panelRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   const onCloseRef = useRef(onClose);
+  const onPrevRef = useRef(onPrev);
+  const onNextRef = useRef(onNext);
   const titleId = useId();
   const open = recuerdo !== null;
 
   useEffect(() => {
     onCloseRef.current = onClose;
-  }, [onClose]);
+    onPrevRef.current = onPrev;
+    onNextRef.current = onNext;
+  }, [onClose, onPrev, onNext]);
 
-  // Scroll lock, Escape, and focus return to the opener (Req 7.10, 7.11).
+  // Scroll lock, keyboard (Escape / arrows), and focus return to the opener (Req 7.10, 7.11).
   useEffect(() => {
     if (!open) return;
     const opener = document.activeElement as HTMLElement | null;
@@ -38,6 +52,10 @@ export function ModalDetalle({ recuerdo, onClose }: ModalDetalleProps) {
       if (e.key === "Escape") {
         e.stopPropagation();
         onCloseRef.current();
+      } else if (e.key === "ArrowLeft") {
+        onPrevRef.current?.();
+      } else if (e.key === "ArrowRight") {
+        onNextRef.current?.();
       }
     };
     document.addEventListener("keydown", onKeyDown);
@@ -49,10 +67,10 @@ export function ModalDetalle({ recuerdo, onClose }: ModalDetalleProps) {
     };
   }, [open]);
 
-  // Move focus into the dialog when it opens (Req 7.12).
+  // Move focus into the dialog when it opens (Req 7.12). Navigating keeps the focus where it is.
   useEffect(() => {
     if (open) closeRef.current?.focus();
-  }, [open, recuerdo?.id]);
+  }, [open]);
 
   // Focus trap (Req 7.12).
   const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
@@ -90,7 +108,7 @@ export function ModalDetalle({ recuerdo, onClose }: ModalDetalleProps) {
       {recuerdo && (
         <motion.div
           key="modal-detalle-backdrop"
-          className="fixed inset-0 z-50 flex items-stretch justify-center bg-ink/70 md:items-center md:p-6"
+          className="fixed inset-0 z-[60] flex items-center justify-center bg-stone-950/70 p-2 backdrop-blur-sm sm:p-6"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
@@ -105,7 +123,7 @@ export function ModalDetalle({ recuerdo, onClose }: ModalDetalleProps) {
             aria-modal="true"
             aria-label="Detalle del recuerdo"
             aria-labelledby={recuerdo.titulo ? titleId : undefined}
-            className="relative flex h-dvh w-full flex-col overflow-hidden bg-cream shadow-2xl md:h-auto md:max-h-[90dvh] md:max-w-2xl md:rounded-lg"
+            className="relative flex max-h-[94dvh] w-[92vw] max-w-2xl flex-col overflow-hidden rounded-sm border border-amber-900/15 bg-[#FCF9F2] shadow-2xl"
             initial={panelInitial}
             animate={panelShown}
             exit={panelInitial}
@@ -117,37 +135,73 @@ export function ModalDetalle({ recuerdo, onClose }: ModalDetalleProps) {
               type="button"
               aria-label="Cerrar"
               onClick={onClose}
-              className="absolute right-2 top-2 z-20 flex h-11 w-11 items-center justify-center rounded-full bg-cream/90 text-2xl leading-none text-ink shadow focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              className={`${CONTROL} absolute right-2 top-2 z-30`}
             >
-              <span aria-hidden="true">×</span>
+              <X aria-hidden="true" className="h-5 w-5" />
             </button>
 
-            {/* Image stays pinned while the message scrolls (Req 7.3, 7.5).
-                Mobile: 40% of the dialog height, leaving >= 60% (>= 40% required) for the message (Req 7.15). */}
-            <div className="sticky top-0 z-10 h-[40dvh] shrink-0 bg-paper-dark md:h-[50dvh] md:max-h-[420px]">
-              <Image
-                src={recuerdo.imageUrl}
-                alt={recuerdo.alt}
-                fill
-                sizes="(min-width: 768px) 672px, 100vw"
-                className="object-contain"
-                priority
-              />
+            {/* Foto revelada: se muestra completa, sin recortes ni franjas negras. */}
+            <div className="relative flex shrink-0 items-center justify-center bg-[#F5EFE6] p-4 sm:p-6">
+              {recuerdo.imageUrl ? (
+                <Image
+                  src={recuerdo.imageUrl}
+                  alt={recuerdo.alt}
+                  width={recuerdo.imageWidth ?? 1200}
+                  height={recuerdo.imageHeight ?? 900}
+                  sizes="(min-width: 672px) 620px, 92vw"
+                  className="h-auto max-h-[58vh] w-auto max-w-full rounded-sm border-4 border-white object-contain shadow-md"
+                  priority
+                />
+              ) : (
+                <div className="aspect-[4/3] max-h-[58vh] w-full overflow-hidden rounded-sm border-4 border-white shadow-md">
+                  <FotoPendiente />
+                </div>
+              )}
+              {onPrev ? (
+                <button
+                  type="button"
+                  aria-label="Recuerdo anterior"
+                  onClick={onPrev}
+                  className={`${CONTROL} absolute left-2 top-1/2 z-20 -translate-y-1/2`}
+                >
+                  <ChevronLeft aria-hidden="true" className="h-6 w-6" />
+                </button>
+              ) : null}
+              {onNext ? (
+                <button
+                  type="button"
+                  aria-label="Recuerdo siguiente"
+                  onClick={onNext}
+                  className={`${CONTROL} absolute right-2 top-1/2 z-20 -translate-y-1/2`}
+                >
+                  <ChevronRight aria-hidden="true" className="h-6 w-6" />
+                </button>
+              ) : null}
             </div>
 
-            <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4 font-read text-ink">
+            {/* Nota personal */}
+            <div className="min-h-0 flex-1 overflow-y-auto border-t border-amber-900/10 bg-[#FCF9F2] p-6 text-center sm:p-8 sm:text-left">
               {recuerdo.titulo && (
-                <h2 id={titleId} className="mb-1 text-xl font-semibold">
+                <h2
+                  id={titleId}
+                  className="font-hand mb-2 text-2xl leading-tight text-amber-800 sm:text-3xl"
+                >
                   {recuerdo.titulo}
                 </h2>
               )}
               {recuerdo.fechaFormateada && (
-                <p className="mb-3 text-sm text-ink-soft">
+                <p
+                  className={`font-hand ${
+                    recuerdo.titulo
+                      ? "mb-3 text-lg text-stone-500"
+                      : "mb-2 text-2xl text-amber-800 sm:text-3xl"
+                  }`}
+                >
                   {recuerdo.fechaFormateada}
                 </p>
               )}
-              <div className="space-y-3 leading-relaxed">
-                <PortableText value={recuerdo.mensaje} />
+              <div className="font-read space-y-3 text-base leading-relaxed text-stone-700 sm:text-lg">
+                <PortableText value={recuerdo.mensaje} components={portableTextComponents} />
               </div>
             </div>
           </motion.div>

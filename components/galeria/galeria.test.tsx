@@ -75,7 +75,7 @@ describe("Property 11: modal shows the activated Recuerdo's data", () => {
           const img = dialog.querySelector("img")!;
           expect(img.getAttribute("alt")).toBe(target.alt);
           expect(decodeURIComponent(img.getAttribute("src") ?? "")).toContain(
-            target.imageUrl.split("?")[0],
+            target.imageUrl!.split("?")[0],
           );
 
           expect(dialog.textContent).toContain(`mensaje-${target.id}`);

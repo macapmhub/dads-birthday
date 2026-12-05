@@ -1,3 +1,5 @@
+import { Heart } from "lucide-react";
+
 export const HERO_FALLBACK_TITLE = "¡Feliz Cumpleaños Papá!";
 
 export interface HeroProps {
@@ -10,15 +12,21 @@ export function Hero({ tituloPrincipal, subtitulo }: HeroProps) {
   const sub = subtitulo?.trim() ? subtitulo : null;
 
   return (
-    <section className="flex w-full flex-col items-center px-4 py-12 text-center md:py-20">
-      <h1 className="font-hand mx-auto max-w-full text-balance break-words text-5xl leading-tight text-accent sm:text-6xl md:max-w-3xl md:text-8xl">
+    <section className="flex w-full flex-col items-center px-4 pb-6 pt-16 text-center sm:pb-8 sm:pt-20">
+      <h1 className="font-display mx-auto max-w-full text-balance break-words text-3xl leading-tight text-ink sm:text-5xl md:max-w-3xl md:text-6xl">
         {titulo}
       </h1>
       {sub ? (
-        <p className="font-read mx-auto mt-4 max-w-full text-balance break-words text-lg text-ink-soft md:max-w-2xl md:text-xl">
+        <p className="mx-auto mt-3 max-w-full text-balance break-words font-serif text-base italic text-stone-600 sm:mt-4 sm:text-lg md:max-w-2xl md:text-xl">
           {sub}
         </p>
       ) : null}
+      {/* Linea divisoria delicada */}
+      <div aria-hidden="true" className="mt-5 flex items-center gap-3 text-accent/70 sm:mt-6">
+        <span className="h-px w-16 bg-amber-900/20 sm:w-28" />
+        <Heart className="h-4 w-4" />
+        <span className="h-px w-16 bg-amber-900/20 sm:w-28" />
+      </div>
     </section>
   );
 }

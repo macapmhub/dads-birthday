@@ -1,46 +1,18 @@
 'use client'
 
+import { Music, Pause, Play, SkipForward } from 'lucide-react'
 import { useReproductor } from './reproductor-provider'
 
+/** Titulo de ejemplo que se muestra cuando todavia no hay canciones cargadas. */
+export const TITULO_CANCION_PLACEHOLDER = 'Melodía de cumpleaños'
+
 const FOCUS =
-  'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink'
+  'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent'
 
 const BUTTON =
   `inline-flex h-11 min-h-11 w-11 min-w-11 items-center justify-center rounded-full ` +
-  `text-ink transition-colors hover:bg-paper-dark disabled:cursor-not-allowed ` +
+  `text-ink transition-colors hover:bg-stone-200/70 disabled:cursor-not-allowed ` +
   `disabled:opacity-50 ${FOCUS}`
-
-function NoteIcon() {
-  return (
-    <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
-      <path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z" />
-    </svg>
-  )
-}
-
-function PauseIcon() {
-  return (
-    <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
-      <path d="M6 5h4v14H6zM14 5h4v14h-4z" />
-    </svg>
-  )
-}
-
-function PlayIcon() {
-  return (
-    <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
-      <path d="M8 5v14l11-7z" />
-    </svg>
-  )
-}
-
-function NextIcon() {
-  return (
-    <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
-      <path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z" />
-    </svg>
-  )
-}
 
 export function ReproductorUI() {
   const { status, currentSong, togglePause, skipNext } = useReproductor()
@@ -60,18 +32,20 @@ export function ReproductorUI() {
       <div
         role="group"
         aria-label="Reproductor de música"
-        className="fixed right-3 top-3 z-50 flex max-w-[calc(100vw-1.5rem)] items-center gap-1 rounded-full border border-accent-soft bg-cream/95 py-1 pl-4 pr-1 shadow-md backdrop-blur"
+        className="fixed right-4 top-4 z-40 flex max-w-[calc(100vw-2rem)] items-center gap-0.5 rounded-full border border-amber-900/15 bg-[#FCF9F2]/85 py-0.5 pl-3 pr-0.5 text-xs shadow-md backdrop-blur-md sm:gap-1 sm:py-1 sm:pl-4 sm:pr-1 sm:text-sm"
       >
         <span className="text-accent" aria-hidden="true">
-          <NoteIcon />
+          <Music className="h-4 w-4 sm:h-[18px] sm:w-[18px]" />
         </span>
-        <div className="min-w-0 pr-1 leading-tight">
-          <span className="block text-xs text-ink-soft">canción</span>
+        <div className="min-w-0 px-1 leading-tight">
+          <span className="block text-[0.7rem] uppercase tracking-wide text-ink-soft">
+            {isEmpty ? TITULO_CANCION_PLACEHOLDER : 'Canción'}
+          </span>
           {/* Announces the title when the song changes (Req 4.5). */}
           <span
             aria-live="polite"
             aria-atomic="true"
-            className="block max-w-[10rem] truncate text-sm font-medium text-ink sm:max-w-[16rem]"
+            className="block max-w-[8.5rem] truncate font-medium text-ink sm:max-w-[16rem]"
           >
             {message ??
               (currentSong ? (
@@ -95,7 +69,11 @@ export function ReproductorUI() {
           aria-pressed={!isPlaying && !controlsDisabled}
           aria-label={isPlaying ? 'Pausar música' : 'Reanudar música'}
         >
-          {isPlaying ? <PauseIcon /> : <PlayIcon />}
+          {isPlaying ? (
+            <Pause aria-hidden="true" className="h-5 w-5" />
+          ) : (
+            <Play aria-hidden="true" className="h-5 w-5" />
+          )}
         </button>
         <button
           type="button"
@@ -104,7 +82,7 @@ export function ReproductorUI() {
           disabled={controlsDisabled}
           aria-label="Siguiente canción"
         >
-          <NextIcon />
+          <SkipForward aria-hidden="true" className="h-5 w-5" />
         </button>
       </div>
 
@@ -112,7 +90,7 @@ export function ReproductorUI() {
         <button
           type="button"
           onClick={togglePause}
-          className={`fixed bottom-4 right-4 z-50 inline-flex h-12 min-w-11 items-center justify-center rounded-full bg-accent px-5 text-sm font-medium text-cream shadow-lg hover:brightness-110 ${FOCUS}`}
+          className={`fixed bottom-4 right-4 z-40 inline-flex h-12 min-w-11 items-center justify-center rounded-full bg-accent px-5 text-sm font-medium text-cream shadow-lg hover:brightness-110 ${FOCUS}`}
         >
           Activar música
         </button>

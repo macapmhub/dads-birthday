@@ -1,27 +1,32 @@
 @import "tailwindcss";
 
 @theme {
-  /* Warm paper / cream palette (Req 12.5). Text on paper >= 4.5:1 (Req 12.6). */
-  --color-paper: #fbf4e6;
-  --color-paper-dark: #f3e7cf;
-  --color-cream: #fffaf0;
-  --color-ink: #3b2a1f;
-  --color-ink-soft: #5a4636;
-  --color-accent: #b4532a;
-  --color-accent-soft: #e8a46b;
+  /* Scrapbook editorial calido. Texto sobre papel >= 4.5:1 (Req 12.6). */
+  --color-paper: #f5efe6;
+  --color-paper-dark: #ebe2d3;
+  --color-cream: #fcf9f2;
+  --color-ink: #292524;
+  --color-ink-soft: #57534e;
+  --color-accent: #b45309;
+  --color-accent-soft: #e6c79c;
   --color-rose: #d98c8c;
 
+  --font-display: var(--font-playfair), Georgia, serif;
+  --font-read: var(--font-jakarta), system-ui, sans-serif;
   --font-hand: var(--font-handwritten), cursive;
-  --font-read: var(--font-reading), Georgia, serif;
 }
 
 :root {
-  --background: #fbf4e6;
-  --foreground: #3b2a1f;
+  --background: #f5efe6;
+  --foreground: #292524;
 }
 
 body {
-  background: var(--background);
+  background-color: var(--background);
+  /* Grano de papel: ruido SVG nativo, sin imagenes externas. */
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n' x='0' y='0' width='100%25' height='100%25'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .16 0 0 0 0 .14 0 0 0 0 .12 0 0 0 .09 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
   color: var(--foreground);
-  font-family: var(--font-reading), Georgia, serif;
+  font-family: var(--font-read), system-ui, sans-serif;
+  /* clip evita el desborde horizontal sin crear un contenedor de scroll. */
+  overflow-x: clip;
 }
