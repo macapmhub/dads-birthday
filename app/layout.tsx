@@ -26,6 +26,7 @@ const reading = Plus_Jakarta_Sans({
 const display = Playfair_Display({
   variable: "--font-playfair",
   subsets: ["latin"],
+  style: ["normal", "italic"],
   display: "swap",
 });
 

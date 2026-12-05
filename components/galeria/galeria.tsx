@@ -52,25 +52,34 @@ export function Galeria({
   if (items.length === 0) {
     return (
       <section aria-label="Galería de recuerdos" className="px-4 py-16 text-center">
-        <p className="font-read text-lg text-ink-soft">Pronto habrá recuerdos aquí</p>
+        <p className="font-read text-lg text-[#D9CDB8]">Pronto habrá recuerdos aquí</p>
       </section>
     )
   }
 
-  const renderTarjeta = (recuerdo: RecuerdoViewModel, priority: boolean) => (
-    <TarjetaRecuerdo recuerdo={recuerdo} onOpen={handleOpen} priority={priority} />
+  const renderTarjeta = (recuerdo: RecuerdoViewModel, priority: boolean, numero?: number) => (
+    <TarjetaRecuerdo recuerdo={recuerdo} onOpen={handleOpen} priority={priority} numero={numero} />
   )
 
   return (
     <section
       aria-label="Galería de recuerdos"
-      className="mx-auto w-full max-w-6xl px-4 pb-12 pt-2 sm:px-6 sm:pb-16 sm:pt-4"
+      className="relative mx-auto w-full max-w-6xl px-4 pb-14 pt-2 sm:px-6 sm:pb-20 sm:pt-4"
     >
+      {/* Foco de luz calida sobre la pared, detras de los cuadros. */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 -z-0 h-full bg-[radial-gradient(ellipse_70%_55%_at_50%_35%,rgba(223,194,141,0.14),transparent_72%)]"
+      />
+
       {enlaceGaleria ? (
-        <div className="mb-4 flex justify-end">
+        <div className="relative mb-6 flex items-center justify-between gap-4 border-b border-[#B08D57]/30 pb-2">
+          <span className="font-read text-xs font-medium uppercase tracking-[0.22em] text-[#D9CDB8]">
+            Obras destacadas
+          </span>
           <Link
             href="/galeria"
-            className="group inline-flex min-h-11 items-center gap-2 font-read text-sm font-medium text-accent underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
+            className="group inline-flex min-h-11 items-center gap-2 font-read text-sm font-medium text-[#DFC28D] underline-offset-4 transition-colors hover:text-[#F5EFE6] hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#DFC28D]"
           >
             Ir a galería
             <ArrowRight
@@ -82,22 +91,22 @@ export function Galeria({
       ) : null}
 
       {variante === 'completa' ? (
-        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 sm:gap-8 lg:grid-cols-3">
+        <div className="relative grid grid-cols-1 gap-8 sm:grid-cols-2 sm:gap-10 lg:grid-cols-3">
           {items.map((recuerdo, i) => (
             <div key={recuerdo.id} className="mx-auto w-full max-w-sm sm:max-w-none">
-              {renderTarjeta(recuerdo, i < 3)}
+              {renderTarjeta(recuerdo, i < 3, i + 1)}
             </div>
           ))}
         </div>
       ) : (
         // Movil: una columna centrada. Escritorio: filas de 3 y 2 centradas.
-        <div className="mx-auto flex w-full max-w-sm flex-col gap-6 md:max-w-none md:gap-12">
+        <div className="relative mx-auto flex w-full max-w-sm flex-col gap-8 md:max-w-none md:gap-14">
           {rows.map((row, rowIndex) => (
             <div
               key={row[0].id}
-              className="flex flex-col gap-6 md:flex-row md:justify-center md:gap-10"
+              className="flex flex-col gap-8 md:flex-row md:justify-center md:gap-10"
             >
-              {row.map((recuerdo, i) => (
+              {row.map((recuerdo) => (
                 <div key={recuerdo.id} className="w-full md:w-[calc((100%-5rem)/3)]">
                   {renderTarjeta(recuerdo, rowIndex === 0)}
                 </div>

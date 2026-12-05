@@ -45,7 +45,7 @@ describe('/galeria', () => {
     fetchMock.mockRejectedValue(new Error('network down'))
     const { container } = render(await GaleriaPage())
     expect(tarjetas(container)).toHaveLength(8)
-    expect(screen.getByRole('link', { name: /Volver al inicio/ }).getAttribute('href')).toBe('/')
+    expect(screen.getByRole('link', { name: /Volver a la sala principal/ }).getAttribute('href')).toBe('/')
     expect(screen.getByRole('heading', { level: 1 })).toBeTruthy()
   })
 

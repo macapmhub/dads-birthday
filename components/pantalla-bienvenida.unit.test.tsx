@@ -8,14 +8,14 @@ vi.mock('@/components/reproductor/reproductor-provider', () => ({
 
 import {
   PantallaBienvenida,
-  CLAVE_YA_ENTRO,
   TEXTO_ENTRADA_POR_DEFECTO,
   DURACION_DESVANECIMIENTO_MS,
+  reiniciarVisita,
 } from './pantalla-bienvenida'
 
 describe('PantallaBienvenida unit tests', () => {
   beforeEach(() => {
-    window.localStorage.clear()
+    reiniciarVisita()
     document.documentElement.style.overflow = ''
     startFromWelcome.mockClear()
     vi.useFakeTimers()
@@ -24,7 +24,6 @@ describe('PantallaBienvenida unit tests', () => {
     cleanup()
     vi.useRealTimers()
     vi.restoreAllMocks()
-    window.localStorage.clear()
   })
 
   it('shows the overlay on a first visit (Req 1.1)', () => {
@@ -33,11 +32,11 @@ describe('PantallaBienvenida unit tests', () => {
     expect(screen.getByRole('button')).toBeTruthy()
   })
 
-  it('uses the default text "Abrir mi carta" when none is configured (Req 1.3)', () => {
-    expect(TEXTO_ENTRADA_POR_DEFECTO).toBe('Abrir mi carta')
+  it('uses the default text "Entrar a la galería" when none is configured (Req 1.3)', () => {
+    expect(TEXTO_ENTRADA_POR_DEFECTO).toBe('Entrar a la galería')
     for (const valor of [undefined, null, '', '   ']) {
       const { unmount } = render(<PantallaBienvenida textoPantallaBienvenida={valor} />)
-      expect(screen.getByRole('button').textContent).toBe('Abrir mi carta')
+      expect(screen.getByRole('button').textContent).toBe('Entrar a la galería')
       unmount()
     }
   })
@@ -58,11 +57,29 @@ describe('PantallaBienvenida unit tests', () => {
     expect(document.documentElement.style.overflow).toBe('')
   })
 
-  it('does not lock scroll when the visitor already entered', () => {
-    window.localStorage.setItem(CLAVE_YA_ENTRO, '1')
+  it('does not show nor lock scroll when re-mounted after entering in the same visit', () => {
+    const { unmount } = render(<PantallaBienvenida />)
+    fireEvent.click(screen.getByRole('button'))
+    act(() => {
+      vi.advanceTimersByTime(DURACION_DESVANECIMIENTO_MS + 50)
+    })
+    unmount()
     render(<PantallaBienvenida />)
     expect(screen.queryByRole('dialog')).toBeNull()
     expect(document.documentElement.style.overflow).toBe('')
+  })
+
+  it('shows again after a new visit (reload)', () => {
+    const { unmount } = render(<PantallaBienvenida />)
+    fireEvent.click(screen.getByRole('button'))
+    act(() => {
+      vi.advanceTimersByTime(DURACION_DESVANECIMIENTO_MS + 50)
+    })
+    unmount()
+    reiniciarVisita()
+    render(<PantallaBienvenida />)
+    expect(screen.getByRole('dialog')).toBeTruthy()
+    expect(document.documentElement.style.overflow).toBe('hidden')
   })
 
   it('focuses the entry button on show (Req 1.7)', () => {
@@ -87,7 +104,7 @@ describe('PantallaBienvenida unit tests', () => {
       ['keydown', 'Enter'],
       ['keyup', ' '],
     ] as const) {
-      window.localStorage.clear()
+      reiniciarVisita()
       startFromWelcome.mockClear()
       const { unmount } = render(<PantallaBienvenida />)
       const boton = screen.getByRole('button')
@@ -96,7 +113,6 @@ describe('PantallaBienvenida unit tests', () => {
       expect(noCancelado).toBe(true)
       fireEvent.click(boton)
       expect(startFromWelcome).toHaveBeenCalledTimes(1)
-      expect(window.localStorage.getItem(CLAVE_YA_ENTRO)).toBe('1')
       act(() => {
         vi.advanceTimersByTime(DURACION_DESVANECIMIENTO_MS + 50)
       })
@@ -105,11 +121,11 @@ describe('PantallaBienvenida unit tests', () => {
     }
   })
 
-  it('still dismisses when localStorage throws (Req 1.1, 1.9 fallback)', () => {
-    vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+  it('works even when browser storage is blocked, because it never uses it', () => {
+    const getItem = vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
       throw new Error('denied')
     })
-    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+    const setItem = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
       throw new Error('denied')
     })
     render(<PantallaBienvenida />)
@@ -120,5 +136,7 @@ describe('PantallaBienvenida unit tests', () => {
     })
     expect(screen.queryByRole('dialog')).toBeNull()
     expect(startFromWelcome).toHaveBeenCalledTimes(1)
+    expect(getItem).not.toHaveBeenCalled()
+    expect(setItem).not.toHaveBeenCalled()
   })
 })

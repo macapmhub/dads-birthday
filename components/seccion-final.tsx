@@ -4,6 +4,9 @@ import { imageUrl } from '@/lib/sanity/image'
 import type { ConfiguracionPagina } from '@/lib/sanity/types'
 import { FotoPendiente } from '@/components/galeria/foto-pendiente'
 import { portableTextComponents } from '@/components/portable-text-components'
+import { BISEL_FOTO, MarcoClasico } from '@/components/marco-clasico'
+
+export const FIRMA_FINAL_POR_DEFECTO = 'Con todo mi amor'
 
 type Props = {
   config: Pick<
@@ -12,10 +15,16 @@ type Props = {
   >
   /** Dibuja un cuadro gris "Foto pendiente" si no hay imagen (solo para la maqueta de ejemplo). */
   placeholderImagen?: boolean
+  /** Firma manuscrita al pie de la dedicatoria. */
+  firma?: string
 }
 
 /** Final dedication section (Requirement 8). Server Component. */
-export function SeccionFinal({ config, placeholderImagen = false }: Props) {
+export function SeccionFinal({
+  config,
+  placeholderImagen = false,
+  firma = FIRMA_FINAL_POR_DEFECTO,
+}: Props) {
   const { tituloSeccionInferior, textoSeccionInferior, imagenSeccionInferior } =
     config
   // 8.7: omit entirely when there is no text.
@@ -26,20 +35,22 @@ export function SeccionFinal({ config, placeholderImagen = false }: Props) {
   const alt =
     (imagen as { alt?: string } | undefined)?.alt || titulo || 'Imagen de la dedicatoria'
 
-  // Carta: hoja de papel calido.
+  // Dedicatoria curatorial: placa de papel marfil antiguo con firma manuscrita.
   const carta = (
-    <div className="relative rounded-sm border border-amber-900/15 bg-[#FCF9F2] p-6 shadow-[0_8px_24px_rgba(120,80,40,0.08)] sm:p-10">
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute -top-2.5 left-8 h-5 w-16 -rotate-3 bg-amber-200/65 shadow-sm"
-      />
+    <div className="relative border border-[#B08D57]/40 bg-[#F6F1E7] p-6 text-[#29221C] shadow-xl sm:p-10">
+      <span className="font-read mb-3 block text-[0.7rem] font-semibold uppercase tracking-[0.22em] text-[#7A5B27]">
+        Dedicatoria
+      </span>
       {titulo ? (
-        <h2 className="font-display mb-6 text-balance text-3xl leading-tight text-ink sm:text-4xl">
+        <h2 className="font-display mb-6 text-balance text-3xl italic leading-tight text-[#29221C] sm:text-4xl">
           {titulo}
         </h2>
       ) : null}
-      <div className="font-read space-y-4 text-base leading-relaxed text-ink sm:text-lg">
+      <div className="font-read space-y-4 text-base leading-relaxed text-[#29221C] sm:text-lg">
         <PortableText value={textoSeccionInferior} components={portableTextComponents} />
+      </div>
+      <div className="mt-8 border-t border-[#B08D57]/40 pt-4 text-right">
+        <span className="font-hand block text-3xl text-[#8C6B32] sm:text-4xl">{firma}</span>
       </div>
     </div>
   )
@@ -60,8 +71,10 @@ export function SeccionFinal({ config, placeholderImagen = false }: Props) {
       <div className="grid grid-cols-1 items-center gap-8 md:grid-cols-12 md:gap-12">
         <div className="md:col-span-7">{carta}</div>
         <div className="mx-auto w-full max-w-sm md:col-span-5 md:max-w-none">
-          <div className="rotate-1 border border-amber-900/15 bg-[#FCF9F2] p-3 pb-10 shadow-[0_8px_24px_rgba(120,80,40,0.08)] sm:p-4 sm:pb-12">
-            <div className="relative aspect-[3/4] w-full overflow-hidden bg-stone-200/90">
+          <MarcoClasico className="sm:p-4">
+            <div
+              className={`relative aspect-[3/4] w-full overflow-hidden bg-stone-200/90 ${BISEL_FOTO}`}
+            >
               {imagen ? (
                 <Image
                   src={imageUrl(imagen, { width: 1200 })}
@@ -74,7 +87,7 @@ export function SeccionFinal({ config, placeholderImagen = false }: Props) {
                 <FotoPendiente />
               )}
             </div>
-          </div>
+          </MarcoClasico>
         </div>
       </div>
     </section>

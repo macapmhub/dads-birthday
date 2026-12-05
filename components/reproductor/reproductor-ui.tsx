@@ -7,11 +7,11 @@ import { useReproductor } from './reproductor-provider'
 export const TITULO_CANCION_PLACEHOLDER = 'Melodía de cumpleaños'
 
 const FOCUS =
-  'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent'
+  'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#DFC28D]'
 
 const BUTTON =
   `inline-flex h-11 min-h-11 w-11 min-w-11 items-center justify-center rounded-full ` +
-  `text-ink transition-colors hover:bg-stone-200/70 disabled:cursor-not-allowed ` +
+  `text-[#F5EFE6] transition-colors hover:bg-[#B08D57]/25 disabled:cursor-not-allowed ` +
   `disabled:opacity-50 ${FOCUS}`
 
 export function ReproductorUI() {
@@ -32,27 +32,27 @@ export function ReproductorUI() {
       <div
         role="group"
         aria-label="Reproductor de música"
-        className="fixed right-4 top-4 z-40 flex max-w-[calc(100vw-2rem)] items-center gap-0.5 rounded-full border border-amber-900/15 bg-[#FCF9F2]/85 py-0.5 pl-3 pr-0.5 text-xs shadow-md backdrop-blur-md sm:gap-1 sm:py-1 sm:pl-4 sm:pr-1 sm:text-sm"
+        className="fixed right-4 top-4 z-40 flex max-w-[calc(100vw-2rem)] items-center gap-0.5 rounded-full border border-[#B08D57]/40 bg-[#1F1B18]/85 py-0.5 pl-3 pr-0.5 text-xs text-[#F5EFE6] shadow-lg shadow-black/40 backdrop-blur-md sm:gap-1 sm:py-1 sm:pl-4 sm:pr-1 sm:text-sm"
       >
-        <span className="text-accent" aria-hidden="true">
+        <span className="text-[#DFC28D]" aria-hidden="true">
           <Music className="h-4 w-4 sm:h-[18px] sm:w-[18px]" />
         </span>
         <div className="min-w-0 px-1 leading-tight">
-          <span className="block text-[0.7rem] uppercase tracking-wide text-ink-soft">
+          <span className="block text-[0.7rem] uppercase tracking-wide text-[#CBBFA9]">
             {isEmpty ? TITULO_CANCION_PLACEHOLDER : 'Canción'}
           </span>
           {/* Announces the title when the song changes (Req 4.5). */}
           <span
             aria-live="polite"
             aria-atomic="true"
-            className="block max-w-[8.5rem] truncate font-medium text-ink sm:max-w-[16rem]"
+            className="block max-w-[8.5rem] truncate font-medium text-[#F5EFE6] sm:max-w-[16rem]"
           >
             {message ??
               (currentSong ? (
                 <>
                   {currentSong.titulo}
                   {currentSong.artista ? (
-                    <span className="font-normal text-ink-soft"> · {currentSong.artista}</span>
+                    <span className="font-normal text-[#CBBFA9]"> · {currentSong.artista}</span>
                   ) : null}
                 </>
               ) : (
@@ -90,7 +90,7 @@ export function ReproductorUI() {
         <button
           type="button"
           onClick={togglePause}
-          className={`fixed bottom-4 right-4 z-40 inline-flex h-12 min-w-11 items-center justify-center rounded-full bg-accent px-5 text-sm font-medium text-cream shadow-lg hover:brightness-110 ${FOCUS}`}
+          className={`fixed bottom-4 right-4 z-40 inline-flex h-12 min-w-11 items-center justify-center rounded-full border border-[#B08D57]/60 bg-[#8C6B32] px-5 text-sm font-medium text-[#F6F1E7] shadow-lg hover:bg-[#735626] ${FOCUS}`}
         >
           Activar música
         </button>

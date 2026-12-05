@@ -2,7 +2,7 @@
 // Nunca reemplazan datos reales: ver lib/contenido.ts.
 import type { PortableTextBlock, Recuerdo } from './sanity/types'
 
-export const PLACEHOLDER_BOTON_BIENVENIDA = 'Abrir mi carta'
+export const PLACEHOLDER_BOTON_BIENVENIDA = 'Entrar a la galería'
 
 /** Frase introductoria bajo el titulo cuando no hay subtitulo en Sanity. */
 export const PLACEHOLDER_SUBTITULO_HERO =

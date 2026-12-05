@@ -7,6 +7,7 @@ import { PortableText } from "@portabletext/react";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import type { RecuerdoViewModel } from "@/lib/sanity/types";
 import { portableTextComponents } from "@/components/portable-text-components";
+import { BISEL_FOTO, MarcoClasico } from "@/components/marco-clasico";
 import { FotoPendiente } from "./foto-pendiente";
 
 export interface ModalDetalleProps {
@@ -23,7 +24,7 @@ const FOCUSABLE =
 
 /** Botones circulares calidos (X, <, >). */
 const CONTROL =
-  "flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-amber-900/15 bg-[#FCF9F2]/95 text-stone-700 shadow-sm transition-all hover:bg-amber-50 hover:text-amber-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-800";
+  "flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-[#B08D57] bg-[#F6F1E7] text-[#29221C] shadow-md transition-all hover:bg-[#EFE6D5] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#DFC28D]";
 
 export function ModalDetalle({ recuerdo, onClose, onPrev, onNext }: ModalDetalleProps) {
   const reduceMotion = useReducedMotion();
@@ -108,7 +109,7 @@ export function ModalDetalle({ recuerdo, onClose, onPrev, onNext }: ModalDetalle
       {recuerdo && (
         <motion.div
           key="modal-detalle-backdrop"
-          className="fixed inset-0 z-[60] flex items-center justify-center bg-stone-950/70 p-2 backdrop-blur-sm sm:p-6"
+          className="fixed inset-0 z-[60] flex items-center justify-center bg-[#14110F]/85 p-2 backdrop-blur-sm sm:p-6"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
@@ -123,7 +124,7 @@ export function ModalDetalle({ recuerdo, onClose, onPrev, onNext }: ModalDetalle
             aria-modal="true"
             aria-label="Detalle del recuerdo"
             aria-labelledby={recuerdo.titulo ? titleId : undefined}
-            className="relative flex max-h-[94dvh] w-[92vw] max-w-2xl flex-col overflow-hidden rounded-sm border border-amber-900/15 bg-[#FCF9F2] shadow-2xl"
+            className="relative w-[94vw] max-w-3xl"
             initial={panelInitial}
             animate={panelShown}
             exit={panelInitial}
@@ -135,73 +136,81 @@ export function ModalDetalle({ recuerdo, onClose, onPrev, onNext }: ModalDetalle
               type="button"
               aria-label="Cerrar"
               onClick={onClose}
-              className={`${CONTROL} absolute right-2 top-2 z-30`}
+              className={`${CONTROL} absolute right-1 top-1 z-30 sm:right-2 sm:top-2`}
             >
               <X aria-hidden="true" className="h-5 w-5" />
             </button>
 
-            {/* Foto revelada: se muestra completa, sin recortes ni franjas negras. */}
-            <div className="relative flex shrink-0 items-center justify-center bg-[#F5EFE6] p-4 sm:p-6">
-              {recuerdo.imageUrl ? (
-                <Image
-                  src={recuerdo.imageUrl}
-                  alt={recuerdo.alt}
-                  width={recuerdo.imageWidth ?? 1200}
-                  height={recuerdo.imageHeight ?? 900}
-                  sizes="(min-width: 672px) 620px, 92vw"
-                  className="h-auto max-h-[58vh] w-auto max-w-full rounded-sm border-4 border-white object-contain shadow-md"
-                  priority
-                />
-              ) : (
-                <div className="aspect-[4/3] max-h-[58vh] w-full overflow-hidden rounded-sm border-4 border-white shadow-md">
-                  <FotoPendiente />
-                </div>
-              )}
-              {onPrev ? (
-                <button
-                  type="button"
-                  aria-label="Recuerdo anterior"
-                  onClick={onPrev}
-                  className={`${CONTROL} absolute left-2 top-1/2 z-20 -translate-y-1/2`}
-                >
-                  <ChevronLeft aria-hidden="true" className="h-6 w-6" />
-                </button>
-              ) : null}
-              {onNext ? (
-                <button
-                  type="button"
-                  aria-label="Recuerdo siguiente"
-                  onClick={onNext}
-                  className={`${CONTROL} absolute right-2 top-1/2 z-20 -translate-y-1/2`}
-                >
-                  <ChevronRight aria-hidden="true" className="h-6 w-6" />
-                </button>
-              ) : null}
-            </div>
+            {/* Contenido desplazable; los controles quedan fijos fuera de el. */}
+            <div className="max-h-[90vh] overflow-y-auto overscroll-contain px-1 pb-1 pt-14 sm:px-2 sm:pt-16">
+              {/* Cuadro iluminado: foto completa, sin recortes ni franjas negras. */}
+              <div className="relative mx-auto flex w-fit max-w-full items-center justify-center">
+                <MarcoClasico className="max-w-full sm:p-4">
+                  {recuerdo.imageUrl ? (
+                    <Image
+                      src={recuerdo.imageUrl}
+                      alt={recuerdo.alt}
+                      width={recuerdo.imageWidth ?? 1200}
+                      height={recuerdo.imageHeight ?? 900}
+                      sizes="(min-width: 768px) 700px, 90vw"
+                      className={`block h-auto max-h-[55vh] w-auto max-w-full object-contain ${BISEL_FOTO}`}
+                      priority
+                    />
+                  ) : (
+                    <div
+                      className={`aspect-[4/3] max-h-[55vh] w-[78vw] max-w-xl overflow-hidden ${BISEL_FOTO}`}
+                    >
+                      <FotoPendiente />
+                    </div>
+                  )}
+                </MarcoClasico>
+                {onPrev ? (
+                  <button
+                    type="button"
+                    aria-label="Recuerdo anterior"
+                    onClick={onPrev}
+                    className={`${CONTROL} absolute left-1 top-1/2 z-20 -translate-y-1/2 sm:-left-3`}
+                  >
+                    <ChevronLeft aria-hidden="true" className="h-6 w-6" />
+                  </button>
+                ) : null}
+                {onNext ? (
+                  <button
+                    type="button"
+                    aria-label="Recuerdo siguiente"
+                    onClick={onNext}
+                    className={`${CONTROL} absolute right-1 top-1/2 z-20 -translate-y-1/2 sm:-right-3`}
+                  >
+                    <ChevronRight aria-hidden="true" className="h-6 w-6" />
+                  </button>
+                ) : null}
+              </div>
 
-            {/* Nota personal */}
-            <div className="min-h-0 flex-1 overflow-y-auto border-t border-amber-900/10 bg-[#FCF9F2] p-6 text-center sm:p-8 sm:text-left">
-              {recuerdo.titulo && (
-                <h2
-                  id={titleId}
-                  className="font-hand mb-2 text-2xl leading-tight text-amber-800 sm:text-3xl"
-                >
-                  {recuerdo.titulo}
-                </h2>
-              )}
-              {recuerdo.fechaFormateada && (
-                <p
-                  className={`font-hand ${
-                    recuerdo.titulo
-                      ? "mb-3 text-lg text-stone-500"
-                      : "mb-2 text-2xl text-amber-800 sm:text-3xl"
-                  }`}
-                >
-                  {recuerdo.fechaFormateada}
-                </p>
-              )}
-              <div className="font-read space-y-3 text-base leading-relaxed text-stone-700 sm:text-lg">
-                <PortableText value={recuerdo.mensaje} components={portableTextComponents} />
+              {/* Cartela de museo: ficha de la obra con el mensaje completo. */}
+              <div className="mx-auto mt-5 w-full max-w-2xl border-t-4 border-[#B08D57] bg-[#F6F1E7] p-5 text-[#29221C] shadow-lg sm:mt-6 sm:p-7">
+                <span className="font-read mb-2 block text-[0.7rem] font-semibold uppercase tracking-[0.22em] text-[#7A5B27]">
+                  Ficha de la obra
+                </span>
+                {recuerdo.titulo && (
+                  <h2
+                    id={titleId}
+                    className="font-display text-2xl italic leading-tight text-[#29221C] sm:text-3xl"
+                  >
+                    {recuerdo.titulo}
+                  </h2>
+                )}
+                {recuerdo.fechaFormateada && (
+                  <p className="font-read mt-1 text-sm tracking-wide text-[#5C4D3C]">
+                    {recuerdo.fechaFormateada}
+                  </p>
+                )}
+                <div
+                  aria-hidden="true"
+                  className="my-4 h-px w-16 bg-gradient-to-r from-[#B08D57] to-transparent"
+                />
+                <div className="font-read space-y-3 text-base leading-relaxed text-[#29221C] sm:text-lg">
+                  <PortableText value={recuerdo.mensaje} components={portableTextComponents} />
+                </div>
               </div>
             </div>
           </motion.div>

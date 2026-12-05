@@ -67,6 +67,7 @@ describe('TarjetaRecuerdo: hidratación con movimiento reducido', () => {
     // La aparicion inmediata ocurre en el siguiente frame de animacion.
     await waitFor(() => expect(boton.style.opacity).not.toBe('0'))
     expect(boton.style.transform).not.toContain('translateY(24px)')
-    expect(boton.style.transform).toContain('rotate(3deg)')
+    // El cuadro de museo ya no se inclina (sin rotate).
+    expect(boton.style.transform).not.toContain('rotate')
   })
 })
