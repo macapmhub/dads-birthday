@@ -145,7 +145,7 @@ export function ModalDetalle({ recuerdo, onClose, onPrev, onNext }: ModalDetalle
             <div className="max-h-[90vh] overflow-y-auto overscroll-contain px-1 pb-1 pt-14 sm:px-2 sm:pt-16">
               {/* Cuadro iluminado: foto completa, sin recortes ni franjas negras. */}
               <div className="relative mx-auto flex w-fit max-w-full items-center justify-center">
-                <MarcoClasico className="max-w-full sm:p-4">
+                <MarcoClasico className="max-w-full">
                   {recuerdo.imageUrl ? (
                     <Image
                       src={recuerdo.imageUrl}

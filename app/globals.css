@@ -34,14 +34,47 @@ body {
   /* Pared de sala: brillo cenital ambar muy tenue + estuco (ruido SVG nativo, sin imagenes externas). */
   background-image:
     radial-gradient(ellipse 80% 60% at 50% 0%, rgba(214, 160, 84, 0.16), transparent 70%),
+    /* Fondo subido desde /studio (--fondo-pared); sin el, esta capa es transparente. */
+    var(--fondo-pared, linear-gradient(transparent, transparent)),
     url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='600' height='600'><filter id='m' x='0' y='0' width='100%25' height='100%25'><feTurbulence type='fractalNoise' baseFrequency='.012' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .85 0 0 0 0 .75 0 0 0 0 .6 0 0 0 .07 0'/></filter><rect width='100%25' height='100%25' filter='url(%23m)'/></svg>"),
     url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n' x='0' y='0' width='100%25' height='100%25'><feTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .96 0 0 0 0 .9 0 0 0 0 .8 0 0 0 .06 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
-  background-repeat: no-repeat, repeat, repeat;
-  background-size: 100% 100vh, 600px 600px, 180px 180px;
+  background-repeat: no-repeat, no-repeat, repeat, repeat;
+  background-size: 100% 100vh, cover, 600px 600px, 180px 180px;
+  background-position: top, center, 0 0, 0 0;
+  /* La imagen de fondo queda fija al ver la pagina (en iOS se comporta como scroll). */
+  background-attachment: scroll, fixed, scroll, scroll;
   color: var(--foreground);
   font-family: var(--font-read), system-ui, sans-serif;
   /* clip evita el desborde horizontal sin crear un contenedor de scroll. */
   overflow-x: clip;
+}
+
+/*
+ * Marco artistico 9-slice (border-image). Usa /public/images/marco-museo.png.
+ * - border-image-slice debe coincidir con el grosor del marco dentro del PNG (en px del
+ *   archivo). Si se cambia la imagen, hay que remedirlo.
+ * - Si el PNG no existe o no carga, el navegador ignora border-image y se ve el borde
+ *   solido de abajo: bronce con luz arriba y sombra abajo (fallback en CSS puro).
+ */
+@layer components {
+  .marco-museo-ornamentado {
+    border-style: solid;
+    border-width: 28px;
+    border-color: #c5a059 #8c6b32 #4a3718 #8c6b32;
+    /* Marco subido desde /studio (--marco-imagen y --marco-corte); si no hay, el de por defecto. */
+    border-image-source: var(--marco-imagen, url("/images/marco-museo.png"));
+    /* Por defecto: arriba derecha abajo izquierda, en px del PNG (600x814); un poco menos que
+       el grosor real del marco (148/125/134/125) para que no quede hueco junto al paspartu. */
+    border-image-slice: var(--marco-corte, 140 118 126 118) fill;
+    border-image-repeat: round;
+    filter: drop-shadow(0 16px 24px rgba(0, 0, 0, 0.55));
+  }
+
+  @media (min-width: 48rem) {
+    .marco-museo-ornamentado {
+      border-width: 38px;
+    }
+  }
 }
 
 ::selection {

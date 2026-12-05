@@ -21,7 +21,7 @@ export const configuracionPagina = defineType({
       name: 'textoPantallaBienvenida',
       title: 'Texto de la pantalla de bienvenida',
       type: 'string',
-      description: 'Texto del botón de entrada. Si se deja vacío se muestra "Ver tu sorpresa".',
+      description: 'Texto del botón de entrada. Si se deja vacío se muestra "Entrar a la galería".',
     }),
     defineField({
       name: 'tituloSeccionInferior',
@@ -50,6 +50,39 @@ export const configuracionPagina = defineType({
           description: 'Describe la imagen para personas que no pueden verla.',
         }),
       ],
+    }),
+    defineField({
+      name: 'imagenFondo',
+      title: 'Fondo de la página (pared)',
+      type: 'image',
+      description:
+        'Opcional. Imagen de la pared de la sala. Si se deja vacía se usa el fondo oscuro por defecto. ' +
+        'Conviene una imagen oscura, porque los textos de la página son claros.',
+    }),
+    defineField({
+      name: 'imagenMarco',
+      title: 'Marco de las fotos',
+      type: 'image',
+      description:
+        'Opcional. Marco que rodea las fotos y el recuadro de detalle. Debe ser un PNG con fondo transparente ' +
+        '(también el hueco central). Si se deja vacío se usa el marco dorado por defecto.',
+      validation: (Rule) =>
+        Rule.custom((value) => {
+          const ref = (value as {asset?: {_ref?: string}} | undefined)?.asset?._ref
+          if (!ref || /-(png|webp)$/i.test(ref)) return true
+          return 'El marco debería ser PNG (o WebP) con fondo transparente; un JPG se vería con fondo sólido.'
+        }).warning(),
+    }),
+    defineField({
+      name: 'grosorMarco',
+      title: 'Grosor del marco dentro de su imagen (%)',
+      type: 'number',
+      initialValue: 20,
+      description:
+        'Solo si subes un marco propio. Es qué parte de la imagen ocupa el marco desde el borde hacia el centro ' +
+        '(entre 5 y 45; normalmente 15 a 25). Si las esquinas se ven cortadas, baja el número; ' +
+        'si se ve un borde de más, súbelo.',
+      validation: (Rule) => Rule.min(5).max(45),
     }),
   ],
   preview: {

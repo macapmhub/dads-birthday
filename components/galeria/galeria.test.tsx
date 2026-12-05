@@ -36,7 +36,7 @@ const recuerdoArb = (id: string): fc.Arbitrary<Recuerdo> =>
         _key: "k1",
         style: "normal",
         markDefs: [],
-        children: [{ _type: "span", _key: "s1", text: `mensaje-${id}`, marks: [] }],
+        children: [{ _type: "span", _key: "s1", text: `mensaje-${id}#`, marks: [] }],
       },
     ]),
     fecha: fc.option(
@@ -78,10 +78,11 @@ describe("Property 11: modal shows the activated Recuerdo's data", () => {
             target.imageUrl!.split("?")[0],
           );
 
-          expect(dialog.textContent).toContain(`mensaje-${target.id}`);
+          // El "#" final evita que un id sea prefijo de otro (p. ej. "abc123" y "abc1234").
+          expect(dialog.textContent).toContain(`mensaje-${target.id}#`);
           for (const other of vms) {
             if (other.id !== target.id) {
-              expect(dialog.textContent).not.toContain(`mensaje-${other.id}`);
+              expect(dialog.textContent).not.toContain(`mensaje-${other.id}#`);
             }
           }
 
