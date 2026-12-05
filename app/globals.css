@@ -1,27 +1,50 @@
 @import "tailwindcss";
 
 @theme {
-  /* Warm paper / cream palette (Req 12.5). Text on paper >= 4.5:1 (Req 12.6). */
-  --color-paper: #fbf4e6;
-  --color-paper-dark: #f3e7cf;
-  --color-cream: #fffaf0;
-  --color-ink: #3b2a1f;
-  --color-ink-soft: #5a4636;
-  --color-accent: #b4532a;
-  --color-accent-soft: #e8a46b;
-  --color-rose: #d98c8c;
+  /* Galeria de arte clasica: pared topo oscuro, marfil, bronce y oro envejecido. */
+  --color-pared: #2a2521;
+  --color-pared-profunda: #1f1b18;
+  --color-marfil: #f6f1e7;
+  --color-marfil-pared: #f5efe6;
+  --color-sepia: #29221c;
+  --color-sepia-suave: #5c4d3c;
+  --color-bronce: #b08d57;
+  --color-oro: #c5a059;
+  --color-oro-suave: #dfc28d;
+  --color-moldura: #8c6b32;
+  --color-moldura-oscura: #4a3718;
 
+  /* Se conservan para el Studio y el texto compartido sobre papel. */
+  --color-ink: #29221c;
+  --color-ink-soft: #5c4d3c;
+  --color-accent: #8c6b32;
+
+  --font-display: var(--font-playfair), Georgia, serif;
+  --font-read: var(--font-jakarta), system-ui, sans-serif;
   --font-hand: var(--font-handwritten), cursive;
-  --font-read: var(--font-reading), Georgia, serif;
 }
 
 :root {
-  --background: #fbf4e6;
-  --foreground: #3b2a1f;
+  --background: #2a2521;
+  --foreground: #f5efe6;
 }
 
 body {
-  background: var(--background);
+  background-color: var(--background);
+  /* Pared de sala: brillo cenital ambar muy tenue + estuco (ruido SVG nativo, sin imagenes externas). */
+  background-image:
+    radial-gradient(ellipse 80% 60% at 50% 0%, rgba(214, 160, 84, 0.16), transparent 70%),
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='600' height='600'><filter id='m' x='0' y='0' width='100%25' height='100%25'><feTurbulence type='fractalNoise' baseFrequency='.012' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .85 0 0 0 0 .75 0 0 0 0 .6 0 0 0 .07 0'/></filter><rect width='100%25' height='100%25' filter='url(%23m)'/></svg>"),
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n' x='0' y='0' width='100%25' height='100%25'><feTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .96 0 0 0 0 .9 0 0 0 0 .8 0 0 0 .06 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+  background-repeat: no-repeat, repeat, repeat;
+  background-size: 100% 100vh, 600px 600px, 180px 180px;
   color: var(--foreground);
-  font-family: var(--font-reading), Georgia, serif;
+  font-family: var(--font-read), system-ui, sans-serif;
+  /* clip evita el desborde horizontal sin crear un contenedor de scroll. */
+  overflow-x: clip;
+}
+
+::selection {
+  background: rgba(176, 141, 87, 0.45);
+  color: #f5efe6;
 }

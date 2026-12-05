@@ -119,3 +119,36 @@ describe("SeccionFinal", () => {
     expect(container.innerHTML).toBe("");
   });
 });
+
+describe("SeccionFinal: maqueta de ejemplo", () => {
+  const texto: PortableTextBlock[] = [
+    {
+      _type: "block",
+      _key: "k",
+      style: "normal",
+      markDefs: [],
+      children: [{ _type: "span", _key: "s", text: "Querido Papá", marks: [] }],
+    },
+  ];
+
+  it("dibuja el cuadro gris 'Foto pendiente' (sin <img>) cuando se pide", () => {
+    const { container } = render(
+      <SeccionFinal config={{ textoSeccionInferior: texto }} placeholderImagen />,
+    );
+    expect(container.querySelector("img")).toBeNull();
+    expect(container.textContent).toContain("Foto pendiente");
+    expect(container.querySelector(".aspect-\\[3\\/4\\]")).not.toBeNull();
+    expect(container.querySelector(".md\\:col-span-7")).not.toBeNull();
+    expect(container.querySelector(".md\\:col-span-5")).not.toBeNull();
+  });
+
+  it("por defecto no dibuja el cuadro gris (sección centrada sin foto)", () => {
+    const { container } = render(<SeccionFinal config={{ textoSeccionInferior: texto }} />);
+    expect(container.textContent).not.toContain("Foto pendiente");
+  });
+
+  it("sin texto no muestra nada aunque se pida el cuadro gris", () => {
+    const { container } = render(<SeccionFinal config={{}} placeholderImagen />);
+    expect(container.innerHTML).toBe("");
+  });
+});

@@ -4,30 +4,45 @@ import { useEffect, useId, useRef } from "react";
 import Image from "next/image";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { PortableText } from "@portabletext/react";
+import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import type { RecuerdoViewModel } from "@/lib/sanity/types";
+import { portableTextComponents } from "@/components/portable-text-components";
+import { BISEL_FOTO, MarcoClasico } from "@/components/marco-clasico";
+import { FotoPendiente } from "./foto-pendiente";
 
 export interface ModalDetalleProps {
   /** Recuerdo to show; `null` keeps the modal closed. */
   recuerdo: RecuerdoViewModel | null;
   onClose: () => void;
+  /** Cuando existen, se muestran las flechas y funcionan ArrowLeft / ArrowRight. */
+  onPrev?: () => void;
+  onNext?: () => void;
 }
 
 const FOCUSABLE =
   'a[href], button:not([disabled]), textarea, input, select, [tabindex]:not([tabindex="-1"])';
 
-export function ModalDetalle({ recuerdo, onClose }: ModalDetalleProps) {
+/** Botones circulares calidos (X, <, >). */
+const CONTROL =
+  "flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-[#B08D57] bg-[#F6F1E7] text-[#29221C] shadow-md transition-all hover:bg-[#EFE6D5] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#DFC28D]";
+
+export function ModalDetalle({ recuerdo, onClose, onPrev, onNext }: ModalDetalleProps) {
   const reduceMotion = useReducedMotion();
   const panelRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   const onCloseRef = useRef(onClose);
+  const onPrevRef = useRef(onPrev);
+  const onNextRef = useRef(onNext);
   const titleId = useId();
   const open = recuerdo !== null;
 
   useEffect(() => {
     onCloseRef.current = onClose;
-  }, [onClose]);
+    onPrevRef.current = onPrev;
+    onNextRef.current = onNext;
+  }, [onClose, onPrev, onNext]);
 
-  // Scroll lock, Escape, and focus return to the opener (Req 7.10, 7.11).
+  // Scroll lock, keyboard (Escape / arrows), and focus return to the opener (Req 7.10, 7.11).
   useEffect(() => {
     if (!open) return;
     const opener = document.activeElement as HTMLElement | null;
@@ -38,6 +53,10 @@ export function ModalDetalle({ recuerdo, onClose }: ModalDetalleProps) {
       if (e.key === "Escape") {
         e.stopPropagation();
         onCloseRef.current();
+      } else if (e.key === "ArrowLeft") {
+        onPrevRef.current?.();
+      } else if (e.key === "ArrowRight") {
+        onNextRef.current?.();
       }
     };
     document.addEventListener("keydown", onKeyDown);
@@ -49,10 +68,10 @@ export function ModalDetalle({ recuerdo, onClose }: ModalDetalleProps) {
     };
   }, [open]);
 
-  // Move focus into the dialog when it opens (Req 7.12).
+  // Move focus into the dialog when it opens (Req 7.12). Navigating keeps the focus where it is.
   useEffect(() => {
     if (open) closeRef.current?.focus();
-  }, [open, recuerdo?.id]);
+  }, [open]);
 
   // Focus trap (Req 7.12).
   const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
@@ -90,7 +109,7 @@ export function ModalDetalle({ recuerdo, onClose }: ModalDetalleProps) {
       {recuerdo && (
         <motion.div
           key="modal-detalle-backdrop"
-          className="fixed inset-0 z-50 flex items-stretch justify-center bg-ink/70 md:items-center md:p-6"
+          className="fixed inset-0 z-[60] flex items-center justify-center bg-[#14110F]/85 p-2 backdrop-blur-sm sm:p-6"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
@@ -105,7 +124,7 @@ export function ModalDetalle({ recuerdo, onClose }: ModalDetalleProps) {
             aria-modal="true"
             aria-label="Detalle del recuerdo"
             aria-labelledby={recuerdo.titulo ? titleId : undefined}
-            className="relative flex h-dvh w-full flex-col overflow-hidden bg-cream shadow-2xl md:h-auto md:max-h-[90dvh] md:max-w-2xl md:rounded-lg"
+            className="relative w-[94vw] max-w-3xl"
             initial={panelInitial}
             animate={panelShown}
             exit={panelInitial}
@@ -117,37 +136,81 @@ export function ModalDetalle({ recuerdo, onClose }: ModalDetalleProps) {
               type="button"
               aria-label="Cerrar"
               onClick={onClose}
-              className="absolute right-2 top-2 z-20 flex h-11 w-11 items-center justify-center rounded-full bg-cream/90 text-2xl leading-none text-ink shadow focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              className={`${CONTROL} absolute right-1 top-1 z-30 sm:right-2 sm:top-2`}
             >
-              <span aria-hidden="true">×</span>
+              <X aria-hidden="true" className="h-5 w-5" />
             </button>
 
-            {/* Image stays pinned while the message scrolls (Req 7.3, 7.5).
-                Mobile: 40% of the dialog height, leaving >= 60% (>= 40% required) for the message (Req 7.15). */}
-            <div className="sticky top-0 z-10 h-[40dvh] shrink-0 bg-paper-dark md:h-[50dvh] md:max-h-[420px]">
-              <Image
-                src={recuerdo.imageUrl}
-                alt={recuerdo.alt}
-                fill
-                sizes="(min-width: 768px) 672px, 100vw"
-                className="object-contain"
-                priority
-              />
-            </div>
+            {/* Contenido desplazable; los controles quedan fijos fuera de el. */}
+            <div className="max-h-[90vh] overflow-y-auto overscroll-contain px-1 pb-1 pt-14 sm:px-2 sm:pt-16">
+              {/* Cuadro iluminado: foto completa, sin recortes ni franjas negras. */}
+              <div className="relative mx-auto flex w-fit max-w-full items-center justify-center">
+                <MarcoClasico className="max-w-full sm:p-4">
+                  {recuerdo.imageUrl ? (
+                    <Image
+                      src={recuerdo.imageUrl}
+                      alt={recuerdo.alt}
+                      width={recuerdo.imageWidth ?? 1200}
+                      height={recuerdo.imageHeight ?? 900}
+                      sizes="(min-width: 768px) 700px, 90vw"
+                      className={`block h-auto max-h-[55vh] w-auto max-w-full object-contain ${BISEL_FOTO}`}
+                      priority
+                    />
+                  ) : (
+                    <div
+                      className={`aspect-[4/3] max-h-[55vh] w-[78vw] max-w-xl overflow-hidden ${BISEL_FOTO}`}
+                    >
+                      <FotoPendiente />
+                    </div>
+                  )}
+                </MarcoClasico>
+                {onPrev ? (
+                  <button
+                    type="button"
+                    aria-label="Recuerdo anterior"
+                    onClick={onPrev}
+                    className={`${CONTROL} absolute left-1 top-1/2 z-20 -translate-y-1/2 sm:-left-3`}
+                  >
+                    <ChevronLeft aria-hidden="true" className="h-6 w-6" />
+                  </button>
+                ) : null}
+                {onNext ? (
+                  <button
+                    type="button"
+                    aria-label="Recuerdo siguiente"
+                    onClick={onNext}
+                    className={`${CONTROL} absolute right-1 top-1/2 z-20 -translate-y-1/2 sm:-right-3`}
+                  >
+                    <ChevronRight aria-hidden="true" className="h-6 w-6" />
+                  </button>
+                ) : null}
+              </div>
 
-            <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4 font-read text-ink">
-              {recuerdo.titulo && (
-                <h2 id={titleId} className="mb-1 text-xl font-semibold">
-                  {recuerdo.titulo}
-                </h2>
-              )}
-              {recuerdo.fechaFormateada && (
-                <p className="mb-3 text-sm text-ink-soft">
-                  {recuerdo.fechaFormateada}
-                </p>
-              )}
-              <div className="space-y-3 leading-relaxed">
-                <PortableText value={recuerdo.mensaje} />
+              {/* Cartela de museo: ficha de la obra con el mensaje completo. */}
+              <div className="mx-auto mt-5 w-full max-w-2xl border-t-4 border-[#B08D57] bg-[#F6F1E7] p-5 text-[#29221C] shadow-lg sm:mt-6 sm:p-7">
+                <span className="font-read mb-2 block text-[0.7rem] font-semibold uppercase tracking-[0.22em] text-[#7A5B27]">
+                  Ficha de la obra
+                </span>
+                {recuerdo.titulo && (
+                  <h2
+                    id={titleId}
+                    className="font-display text-2xl italic leading-tight text-[#29221C] sm:text-3xl"
+                  >
+                    {recuerdo.titulo}
+                  </h2>
+                )}
+                {recuerdo.fechaFormateada && (
+                  <p className="font-read mt-1 text-sm tracking-wide text-[#5C4D3C]">
+                    {recuerdo.fechaFormateada}
+                  </p>
+                )}
+                <div
+                  aria-hidden="true"
+                  className="my-4 h-px w-16 bg-gradient-to-r from-[#B08D57] to-transparent"
+                />
+                <div className="font-read space-y-3 text-base leading-relaxed text-[#29221C] sm:text-lg">
+                  <PortableText value={recuerdo.mensaje} components={portableTextComponents} />
+                </div>
               </div>
             </div>
           </motion.div>

@@ -75,8 +75,8 @@ describe("app/page.tsx integration", () => {
     fetchMock.mockRejectedValue(new Error("network down"));
     const { container } = await renderHome();
 
-    // Welcome screen falls back to its default text and the page shell still renders.
-    expect(screen.getByText("Ver tu sorpresa")).toBeTruthy();
+    // Sin datos de Sanity se muestra la maqueta de ejemplo y el shell de la pagina sigue renderizando.
+    expect(screen.getByText("Entrar a la galería")).toBeTruthy();
     expect(container.querySelector("main")).not.toBeNull();
     expect(screen.queryByRole("img")).toBeNull();
   });
@@ -85,7 +85,7 @@ describe("app/page.tsx integration", () => {
     fetchMock.mockResolvedValue(null);
     const { container } = await renderHome();
     expect(container.querySelector("main")).not.toBeNull();
-    expect(screen.getByText("Ver tu sorpresa")).toBeTruthy();
+    expect(screen.getByText("Entrar a la galería")).toBeTruthy();
   });
 });
 

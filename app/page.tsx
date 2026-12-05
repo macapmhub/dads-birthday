@@ -1,42 +1,28 @@
-import { cacheTag } from "next/cache";
 import { Galeria } from "@/components/galeria/galeria";
 import { Hero } from "@/components/hero";
 import { PantallaBienvenida } from "@/components/pantalla-bienvenida";
 import { SeccionFinal } from "@/components/seccion-final";
-import { client } from "@/lib/sanity/client";
-import { configuracionPaginaQuery, recuerdosQuery, TAGS } from "@/lib/sanity/queries";
-import type { ConfiguracionPagina, Recuerdo } from "@/lib/sanity/types";
-
-async function getConfiguracion(): Promise<ConfiguracionPagina | null> {
-  "use cache";
-  cacheTag(TAGS.pagina);
-  try {
-    return (await client.fetch<ConfiguracionPagina | null>(configuracionPaginaQuery)) ?? null;
-  } catch {
-    return null;
-  }
-}
-
-async function getRecuerdos(): Promise<Recuerdo[]> {
-  "use cache";
-  cacheTag(TAGS.recuerdos);
-  try {
-    return (await client.fetch<Recuerdo[]>(recuerdosQuery)) ?? [];
-  } catch {
-    return [];
-  }
-}
+import { RECUERDOS_DESTACADOS, resolverContenido } from "@/lib/contenido";
+import { getConfiguracion, getRecuerdos } from "@/lib/sanity/fetchers";
 
 export default async function Home() {
   const [config, recuerdos] = await Promise.all([getConfiguracion(), getRecuerdos()]);
+  const contenido = resolverContenido(config, recuerdos);
 
   return (
     <>
-      <PantallaBienvenida textoPantallaBienvenida={config?.textoPantallaBienvenida} />
-      <main className="flex flex-1 flex-col bg-paper">
-        <Hero tituloPrincipal={config?.tituloPrincipal} subtitulo={config?.subtitulo} />
-        <Galeria recuerdos={recuerdos} />
-        <SeccionFinal config={config ?? {}} />
+      <PantallaBienvenida textoPantallaBienvenida={contenido.textoBienvenida} />
+      <main className="flex flex-1 flex-col overflow-x-clip">
+        <Hero tituloPrincipal={contenido.tituloPrincipal} subtitulo={contenido.subtitulo} />
+        <Galeria
+          recuerdos={contenido.recuerdos}
+          limite={RECUERDOS_DESTACADOS}
+          enlaceGaleria
+        />
+        <SeccionFinal
+          config={contenido.seccionFinal}
+          placeholderImagen={contenido.placeholderImagenFinal}
+        />
       </main>
     </>
   );

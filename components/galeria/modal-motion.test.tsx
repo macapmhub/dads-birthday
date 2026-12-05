@@ -162,19 +162,19 @@ describe("ModalDetalle", () => {
 });
 
 describe("TarjetaRecuerdo motion preferences", () => {
-  it("animates entrance when motion is allowed and keeps rotation (13.1)", () => {
+  it("animates entrance when motion is allowed and does not tilt the frame (13.1)", () => {
     render(<TarjetaRecuerdo recuerdo={recuerdo} onOpen={() => {}} />);
     const btn = screen.getByRole("button");
     expect(btn.style.opacity).toBe("0");
-    expect(btn.style.transform).toContain("rotate(2.5deg)");
+    expect(btn.style.transform).not.toContain("rotate");
   });
 
-  it("disables entrance animation with reduced motion but keeps rotation (13.1, 13.2)", () => {
+  it("disables entrance animation with reduced motion (13.1, 13.2)", () => {
     motionPref.reduce = true;
     render(<TarjetaRecuerdo recuerdo={recuerdo} onOpen={() => {}} />);
     const btn = screen.getByRole("button");
     expect(btn.style.opacity).not.toBe("0");
     expect(btn.style.transform).not.toContain("translateY");
-    expect(btn.style.transform).toContain("rotate(2.5deg)");
+    expect(btn.style.transform).not.toContain("rotate");
   });
 });

@@ -8,69 +8,76 @@ vi.mock('@/components/reproductor/reproductor-provider', () => ({
 
 import {
   PantallaBienvenida,
-  CLAVE_YA_ENTRO,
   DURACION_DESVANECIMIENTO_MS,
+  reiniciarVisita,
 } from './pantalla-bienvenida'
 
-describe('PantallaBienvenida entry persistence', () => {
+function entrar() {
+  fireEvent.click(screen.getByRole('button'))
+  act(() => {
+    vi.advanceTimersByTime(DURACION_DESVANECIMIENTO_MS + 50)
+  })
+}
+
+describe('PantallaBienvenida: sale en cada visita', () => {
   beforeEach(() => {
+    reiniciarVisita()
     window.localStorage.clear()
     vi.useFakeTimers()
   })
   afterEach(() => {
     cleanup()
     vi.useRealTimers()
-    window.localStorage.clear()
   })
 
   /**
-   * Feature: birthday-photo-blog, Property 1: Welcome-screen entry persists across reloads and tabs
-   * **Validates: Requirements 1.9**
+   * Cada visita nueva (carga o recarga del sitio) muestra la bienvenida,
+   * aunque en una visita anterior ya se haya entrado.
    */
-  it('never shows the welcome screen on any load after entering once', () => {
+  it('shows the welcome screen on every new visit, even after entering before', () => {
     fc.assert(
-      fc.property(
-        fc.string(),
-        fc.integer({ min: 1, max: 5 }),
-        (texto, reloads) => {
-          window.localStorage.clear()
-          const first = render(<PantallaBienvenida textoPantallaBienvenida={texto} />)
-          fireEvent.click(screen.getByRole('button'))
-          act(() => {
-            vi.advanceTimersByTime(DURACION_DESVANECIMIENTO_MS + 50)
-          })
-          expect(window.localStorage.getItem(CLAVE_YA_ENTRO)).toBe('1')
-          first.unmount()
-
-          for (let i = 0; i < reloads; i++) {
-            const again = render(<PantallaBienvenida textoPantallaBienvenida={texto} />)
-            expect(screen.queryByRole('dialog')).toBeNull()
-            again.unmount()
-          }
-        },
-      ),
-      { numRuns: 100 },
-    )
-  })
-
-  /**
-   * Feature: birthday-photo-blog, Property 1 (other tab/window)
-   * **Validates: Requirements 1.9**
-   */
-  it('hides an open welcome screen when another tab sets the flag', () => {
-    fc.assert(
-      fc.property(fc.string(), (texto) => {
-        window.localStorage.clear()
-        const view = render(<PantallaBienvenida textoPantallaBienvenida={texto} />)
-        expect(screen.queryByRole('dialog')).not.toBeNull()
-        act(() => {
-          window.localStorage.setItem(CLAVE_YA_ENTRO, '1')
-          window.dispatchEvent(new StorageEvent('storage', { key: CLAVE_YA_ENTRO }))
-        })
-        expect(screen.queryByRole('dialog')).toBeNull()
-        view.unmount()
+      fc.property(fc.string(), fc.integer({ min: 1, max: 5 }), (texto, visitas) => {
+        for (let i = 0; i < visitas; i++) {
+          reiniciarVisita() // equivale a recargar la pagina
+          const vista = render(<PantallaBienvenida textoPantallaBienvenida={texto} />)
+          expect(screen.queryByRole('dialog')).not.toBeNull()
+          entrar()
+          expect(screen.queryByRole('dialog')).toBeNull()
+          vista.unmount()
+        }
       }),
       { numRuns: 100 },
     )
+  }, 60_000)
+
+  /**
+   * Dentro de una misma visita (p. ej. ir a /galeria y volver con el enlace) el componente
+   * se vuelve a montar, pero la bienvenida no debe reaparecer ni reiniciar la musica.
+   */
+  it('does not reappear when the page is re-mounted within the same visit', () => {
+    fc.assert(
+      fc.property(fc.string(), fc.integer({ min: 1, max: 5 }), (texto, remontajes) => {
+        reiniciarVisita()
+        const primera = render(<PantallaBienvenida textoPantallaBienvenida={texto} />)
+        entrar()
+        primera.unmount()
+
+        for (let i = 0; i < remontajes; i++) {
+          const otra = render(<PantallaBienvenida textoPantallaBienvenida={texto} />)
+          expect(screen.queryByRole('dialog')).toBeNull()
+          otra.unmount()
+        }
+      }),
+      { numRuns: 100 },
+    )
+  }, 60_000)
+
+  it('never writes anything to the browser storage', () => {
+    const setItem = vi.spyOn(Storage.prototype, 'setItem')
+    render(<PantallaBienvenida />)
+    entrar()
+    expect(setItem).not.toHaveBeenCalled()
+    expect(window.localStorage.length).toBe(0)
+    setItem.mockRestore()
   })
 })
