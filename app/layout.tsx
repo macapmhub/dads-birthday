@@ -7,6 +7,9 @@ import { ReproductorUI } from "@/components/reproductor/reproductor-ui";
 import { client } from "@/lib/sanity/client";
 import { cancionesQuery, TAGS } from "@/lib/sanity/queries";
 import type { Cancion } from "@/lib/sanity/types";
+import type { CSSProperties } from "react";
+import { resolverApariencia } from "@/lib/apariencia";
+import { getConfiguracion } from "@/lib/sanity/fetchers";
 
 // Notas manuscritas breves y firmas.
 const handwritten = Caveat({
@@ -47,13 +50,15 @@ async function getCanciones(): Promise<Cancion[]> {
 }
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
-  const songs = await getCanciones();
+  const [songs, config] = await Promise.all([getCanciones(), getConfiguracion()]);
+  // Fondo y marco editables desde /studio; sin ellos se usan los de por defecto (globals.css).
+  const apariencia = resolverApariencia(config) as CSSProperties;
   return (
     <html
       lang="es"
       className={`${handwritten.variable} ${reading.variable} ${display.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col overflow-x-clip">
+      <body className="min-h-full flex flex-col overflow-x-clip" style={apariencia}>
         <ReproductorProvider songs={songs}>
           <ReproductorUI />
           {children}

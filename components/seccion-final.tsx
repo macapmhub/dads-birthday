@@ -6,8 +6,6 @@ import { FotoPendiente } from '@/components/galeria/foto-pendiente'
 import { portableTextComponents } from '@/components/portable-text-components'
 import { BISEL_FOTO, MarcoClasico } from '@/components/marco-clasico'
 
-export const FIRMA_FINAL_POR_DEFECTO = 'Con todo mi amor'
-
 type Props = {
   config: Pick<
     ConfiguracionPagina,
@@ -15,16 +13,12 @@ type Props = {
   >
   /** Dibuja un cuadro gris "Foto pendiente" si no hay imagen (solo para la maqueta de ejemplo). */
   placeholderImagen?: boolean
-  /** Firma manuscrita al pie de la dedicatoria. */
+  /** Firma manuscrita opcional al pie. Por defecto no hay: el cierre va dentro del texto de Sanity. */
   firma?: string
 }
 
 /** Final dedication section (Requirement 8). Server Component. */
-export function SeccionFinal({
-  config,
-  placeholderImagen = false,
-  firma = FIRMA_FINAL_POR_DEFECTO,
-}: Props) {
+export function SeccionFinal({ config, placeholderImagen = false, firma }: Props) {
   const { tituloSeccionInferior, textoSeccionInferior, imagenSeccionInferior } =
     config
   // 8.7: omit entirely when there is no text.
@@ -49,9 +43,11 @@ export function SeccionFinal({
       <div className="font-read space-y-4 text-base leading-relaxed text-[#29221C] sm:text-lg">
         <PortableText value={textoSeccionInferior} components={portableTextComponents} />
       </div>
-      <div className="mt-8 border-t border-[#B08D57]/40 pt-4 text-right">
-        <span className="font-hand block text-3xl text-[#8C6B32] sm:text-4xl">{firma}</span>
-      </div>
+      {firma ? (
+        <div className="mt-8 border-t border-[#B08D57]/40 pt-4 text-right">
+          <span className="font-hand block text-3xl text-[#8C6B32] sm:text-4xl">{firma}</span>
+        </div>
+      ) : null}
     </div>
   )
 
@@ -71,7 +67,7 @@ export function SeccionFinal({
       <div className="grid grid-cols-1 items-center gap-8 md:grid-cols-12 md:gap-12">
         <div className="md:col-span-7">{carta}</div>
         <div className="mx-auto w-full max-w-sm md:col-span-5 md:max-w-none">
-          <MarcoClasico className="sm:p-4">
+          <MarcoClasico>
             <div
               className={`relative aspect-[3/4] w-full overflow-hidden bg-stone-200/90 ${BISEL_FOTO}`}
             >

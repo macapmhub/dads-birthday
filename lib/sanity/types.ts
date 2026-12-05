@@ -18,6 +18,12 @@ export interface ConfiguracionPagina {
   tituloSeccionInferior?: string
   textoSeccionInferior?: PortableTextBlock[]
   imagenSeccionInferior?: SanityImage
+  /** Fondo de la pared; si falta se usa el fondo por defecto. */
+  imagenFondo?: SanityImage
+  /** Marco de las fotos (PNG transparente); si falta se usa /images/marco-museo.png. */
+  imagenMarco?: SanityImage
+  /** Grosor del marco dentro de su imagen, en % (5 a 45). Solo aplica con imagenMarco. */
+  grosorMarco?: number
 }
 
 /** Document `recuerdo`. */
