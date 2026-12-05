@@ -25,10 +25,13 @@ export interface Recuerdo {
   _id: string
   _type?: 'recuerdo'
   titulo?: string
-  imagen: SanityImage & { alt: string }
+  /** Puede faltar o no tener archivo; en ese caso se muestra un cuadro "Foto pendiente". */
+  imagen?: SanityImage & { alt?: string }
   mensaje: PortableTextBlock[]
   /** ISO date (YYYY-MM-DD) */
   fecha?: string
+  /** Fecha libre ("Verano 2018"). Solo la usan los datos de ejemplo. */
+  fechaTexto?: string
   orden?: number
 }
 
@@ -47,7 +50,11 @@ export interface Cancion {
 export interface RecuerdoViewModel {
   id: string
   titulo?: string
-  imageUrl: string
+  /** Sin valor cuando la foto aun no esta cargada (se muestra un placeholder). */
+  imageUrl?: string
+  /** Tamano real de la foto (segun su asset) para mostrarla sin recortes ni franjas. */
+  imageWidth?: number
+  imageHeight?: number
   alt: string
   mensaje: PortableTextBlock[]
   fechaFormateada?: string

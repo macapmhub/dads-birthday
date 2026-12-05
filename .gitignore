@@ -46,3 +46,8 @@ next-env.d.ts
 /.kiro
 
 WhatsApp-Image-2026-12-03-at-1.44.06-AM.jpeg
+# datos de la carga inicial (fotos y textos personales)
+/carga-inicial/
+
+# contexto de trabajo con el asistente (no va al repo)
+/CONTEXTO.md
