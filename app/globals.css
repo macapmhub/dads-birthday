@@ -52,6 +52,27 @@ body {
   }
 
   /*
+   * Placa museografica adaptable (public/images/placa-museo.png) con border-image:
+   * las esquinas biseladas y los 4 remaches se conservan y el centro de papel marfil
+   * se estira a cualquier largo de texto. slice 60 = tamano de la esquina en px del PNG (640x319).
+   * Fallback si la imagen no esta: el navegador ignora border-image y queda el papel marfil
+   * con un filete de bronce (en el borde interior, que la imagen cubre cuando si carga).
+   */
+  .placa-museo {
+    border-style: solid;
+    border-width: 18px;
+    border-color: #f6f1e7;
+    border-image-source: url("/images/placa-museo.png");
+    border-image-slice: 60 fill;
+    border-image-repeat: stretch;
+    /* Sin esto el marfil rellenaria las esquinas biseladas transparentes del PNG. */
+    background-color: #f6f1e7;
+    background-clip: padding-box;
+    box-shadow: inset 0 0 0 2px #b08d57, inset 0 0 0 3px rgb(176 141 87 / 0.4);
+    padding: 0.25rem 0.5rem;
+  }
+
+  /*
    * Cartela museografica: placa de marfil con borde de bronce y esquinas biseladas.
    * Dos capas (borde + interior) porque clip-path recorta tambien los bordes normales.
    */
