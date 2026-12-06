@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",
-    "carga": "node --env-file=.env.local scripts/carga-inicial.mjs"
+    "carga": "node --env-file=.env.local scripts/carga-inicial.mjs",
+    "publicar": "bash scripts/publicar.sh"
   },
   "dependencies": {
     "@portabletext/react": "^8.0.2",

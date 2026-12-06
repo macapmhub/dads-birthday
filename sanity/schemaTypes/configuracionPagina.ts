@@ -24,6 +24,34 @@ export const configuracionPagina = defineType({
       description: 'Texto del botón de entrada. Si se deja vacío se muestra "Entrar a la galería".',
     }),
     defineField({
+      name: 'etiquetaBienvenida',
+      title: 'Bienvenida: frase pequeña de arriba',
+      type: 'string',
+      description:
+        'Letras pequeñas sobre el título de la pantalla de bienvenida. ' +
+        'Si se deja vacío se muestra "Exposición Privada · En honor a Papá".',
+    }),
+    defineField({
+      name: 'tituloBienvenida',
+      title: 'Bienvenida: título',
+      type: 'string',
+      description: 'Título de la pantalla de bienvenida. Si se deja vacío se muestra "Para el mejor Papá".',
+    }),
+    defineField({
+      name: 'mensajeBienvenida',
+      title: 'Bienvenida: mensaje',
+      type: 'text',
+      rows: 3,
+      description:
+        'Mensaje bajo el título de la bienvenida. Si se deja vacío se muestra el mensaje por defecto.',
+    }),
+    defineField({
+      name: 'firmaBienvenida',
+      title: 'Bienvenida: firma',
+      type: 'string',
+      description: 'Firma manuscrita de la bienvenida. Si se deja vacío se muestra "Con todo mi amor".',
+    }),
+    defineField({
       name: 'tituloSeccionInferior',
       title: 'Título de la sección inferior',
       type: 'string',
@@ -83,6 +111,31 @@ export const configuracionPagina = defineType({
         '(entre 5 y 45; normalmente 15 a 25). Si las esquinas se ven cortadas, baja el número; ' +
         'si se ve un borde de más, súbelo.',
       validation: (Rule) => Rule.min(5).max(45),
+    }),
+    defineField({
+      name: 'imagenCarta',
+      title: 'Papel de la carta de dedicatoria',
+      type: 'image',
+      description:
+        'Opcional. Fondo de la carta final (papel con sus adornos y sello). Debe ser un PNG con fondo transparente ' +
+        'y con los adornos en las cuatro esquinas. Si se deja vacío se usa la carta por defecto.',
+      validation: (Rule) =>
+        Rule.custom((value) => {
+          const ref = (value as {asset?: {_ref?: string}} | undefined)?.asset?._ref
+          if (!ref || /-(png|webp)$/i.test(ref)) return true
+          return 'La carta debería ser PNG (o WebP) con fondo transparente; un JPG se vería con fondo sólido.'
+        }).warning(),
+    }),
+    defineField({
+      name: 'grosorCarta',
+      title: 'Tamaño de las esquinas de la carta (%)',
+      type: 'number',
+      initialValue: 25,
+      description:
+        'Solo si subes una carta propia. Es qué parte de la imagen ocupan los adornos de cada esquina ' +
+        '(entre 10 y 45; normalmente 20 a 30). Si el sello o los adornos se ven cortados, súbelo; ' +
+        'si se ven estirados, bájalo.',
+      validation: (Rule) => Rule.min(10).max(45),
     }),
   ],
   preview: {

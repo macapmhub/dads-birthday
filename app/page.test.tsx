@@ -5,7 +5,7 @@ import path from "node:path";
 
 const fetchMock = vi.hoisted(() => vi.fn());
 
-vi.mock("next/cache", () => ({ cacheTag: vi.fn() }));
+vi.mock("next/cache", () => ({ cacheTag: vi.fn(), cacheLife: vi.fn() }));
 vi.mock("@/lib/sanity/client", () => ({ client: { fetch: fetchMock } }));
 vi.mock("@/components/reproductor/reproductor-provider", () => ({
   useReproductor: () => ({ startFromWelcome: vi.fn() }),

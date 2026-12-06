@@ -21,6 +21,7 @@ function runValidation(field: unknown, value: unknown): string[] {
     min: (n) => (checks.push({kind: 'min', arg: n}), rule),
     custom: (fn) => (checks.push({kind: 'custom', arg: fn}), rule),
     error: (msg) => (messages.push(msg as string), rule),
+    warning: () => rule,
   }
   f.validation(rule)
   const errors: string[] = []
@@ -97,6 +98,32 @@ describe('cancion: validación', () => {
 
   it('artista es opcional', () => {
     expect(runValidation(getField(cancion, 'artista'), undefined)).toHaveLength(0)
+  })
+})
+
+describe('configuracionPagina: campos editables de apariencia y bienvenida', () => {
+  const nombres = (configuracionPagina.fields as {name: string}[]).map((f) => f.name)
+
+  it('permite editar los textos de la bienvenida y las imágenes de fondo, marco y carta', () => {
+    for (const n of [
+      'textoPantallaBienvenida',
+      'etiquetaBienvenida',
+      'tituloBienvenida',
+      'mensajeBienvenida',
+      'firmaBienvenida',
+      'imagenFondo',
+      'imagenMarco',
+      'imagenCarta',
+      'grosorCarta',
+    ]) {
+      expect(nombres).toContain(n)
+    }
+  })
+
+  it('todos son opcionales (sin ellos se usa el diseño por defecto)', () => {
+    for (const n of ['etiquetaBienvenida', 'tituloBienvenida', 'mensajeBienvenida', 'firmaBienvenida', 'imagenCarta']) {
+      expect(runValidation(getField(configuracionPagina, n), undefined)).toHaveLength(0)
+    }
   })
 })
 

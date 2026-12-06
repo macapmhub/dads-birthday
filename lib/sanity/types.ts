@@ -24,6 +24,15 @@ export interface ConfiguracionPagina {
   imagenMarco?: SanityImage
   /** Grosor del marco dentro de su imagen, en % (5 a 45). Solo aplica con imagenMarco. */
   grosorMarco?: number
+  /** Papel de la carta de dedicatoria (PNG transparente); si falta se usa /images/carta-dedicatoria.png. */
+  imagenCarta?: SanityImage
+  /** Tamano de las esquinas de la carta dentro de su imagen, en % (10 a 45). Solo aplica con imagenCarta. */
+  grosorCarta?: number
+  /** Textos de la pantalla de bienvenida; si faltan se usan los de por defecto. */
+  etiquetaBienvenida?: string
+  tituloBienvenida?: string
+  mensajeBienvenida?: string
+  firmaBienvenida?: string
 }
 
 /** Document `recuerdo`. */

@@ -5,7 +5,11 @@ import fc from 'fast-check'
 import { encodeSignatureHeader } from '@sanity/webhook'
 
 const revalidateTag = vi.fn()
-vi.mock('next/cache', () => ({ revalidateTag: (...args: unknown[]) => revalidateTag(...args) }))
+const revalidatePath = vi.fn()
+vi.mock('next/cache', () => ({
+  revalidateTag: (...args: unknown[]) => revalidateTag(...args),
+  revalidatePath: (...args: unknown[]) => revalidatePath(...args),
+}))
 
 import { POST } from './route'
 
@@ -26,6 +30,7 @@ const payloadArb = fc.oneof(
 describe('Property 16: invalid webhook signatures are rejected', () => {
   beforeEach(() => {
     revalidateTag.mockClear()
+    revalidatePath.mockClear()
     process.env.SANITY_WEBHOOK_SECRET = SECRET
   })
 
@@ -75,5 +80,24 @@ describe('Property 16: invalid webhook signatures are rejected', () => {
     expect(revalidateTag).toHaveBeenCalledTimes(1)
     // Revalidacion inmediata: sin servir contenido viejo mientras se actualiza.
     expect(revalidateTag).toHaveBeenCalledWith('recuerdos', { expire: 0 })
+    // Y marca las dos paginas publicas.
+    expect(revalidatePath).toHaveBeenCalledWith('/')
+    expect(revalidatePath).toHaveBeenCalledWith('/galeria')
+  })
+
+  it('una firma invalida no revalida ni rutas ni etiquetas', async () => {
+    const res = await POST(makeRequest(JSON.stringify({ _type: 'recuerdo' }), 'firma-falsa'))
+    expect(res.status).toBe(401)
+    expect(revalidateTag).not.toHaveBeenCalled()
+    expect(revalidatePath).not.toHaveBeenCalled()
+  })
+
+  it('un tipo de documento desconocido se ignora sin revalidar', async () => {
+    const body = JSON.stringify({ _type: 'otro' })
+    const sig = await encodeSignatureHeader(body, Date.now(), SECRET)
+    const res = await POST(makeRequest(body, sig))
+    expect(res.status).toBe(200)
+    expect(revalidateTag).not.toHaveBeenCalled()
+    expect(revalidatePath).not.toHaveBeenCalled()
   })
 })
