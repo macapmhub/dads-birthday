@@ -52,7 +52,7 @@ export function Galeria({
   if (items.length === 0) {
     return (
       <section aria-label="Galería de recuerdos" className="px-4 py-16 text-center">
-        <p className="font-read text-lg text-[#D9CDB8]">Pronto habrá recuerdos aquí</p>
+        <p className="font-read text-lg text-[#E6D7C3]">Pronto habrá recuerdos aquí</p>
       </section>
     )
   }
@@ -74,12 +74,12 @@ export function Galeria({
 
       {enlaceGaleria ? (
         <div className="relative mb-6 flex items-center justify-between gap-4 border-b border-[#B08D57]/30 pb-2">
-          <span className="font-read text-xs font-medium uppercase tracking-[0.22em] text-[#D9CDB8]">
+          <span className="font-read text-sm font-medium uppercase tracking-[0.18em] text-[#E6D7C3]">
             Obras destacadas
           </span>
           <Link
             href="/galeria"
-            className="group inline-flex min-h-11 items-center gap-2 font-read text-sm font-medium text-[#DFC28D] underline-offset-4 transition-colors hover:text-[#F5EFE6] hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#DFC28D]"
+            className="group inline-flex min-h-11 items-center gap-2 font-read text-base font-medium text-[#E5C687] underline-offset-4 transition-colors hover:text-[#F7F2E8] hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#E5C687]"
           >
             Ir a galería
             <ArrowRight

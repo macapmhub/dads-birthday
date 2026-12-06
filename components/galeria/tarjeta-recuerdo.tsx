@@ -82,22 +82,26 @@ export function TarjetaRecuerdo({ recuerdo, onOpen, priority = false, numero }: 
 
       {/* Cartela museografica colgada en la pared, bajo el cuadro. */}
       {hayCartela ? (
-        <span className="mx-auto mt-5 block w-[88%] border-l-2 border-[#B08D57] bg-[#F6F1E7] px-4 py-2.5 text-left text-[#29221C] shadow-md">
-          {etiquetaObra ? (
-            <span className="font-read block text-[0.65rem] font-semibold uppercase tracking-[0.18em] text-[#7A5B27]">
-              {etiquetaObra}
+        <span className="mx-auto mt-5 block w-fit min-w-[55%] max-w-[92%] drop-shadow-[0_6px_10px_rgba(0,0,0,0.45)]">
+          <span className="cartela-museo">
+            <span className="cartela-museo__interior text-[#29221C]">
+              {etiquetaObra ? (
+                <span className="font-read block text-[0.65rem] font-semibold uppercase tracking-[0.18em] text-[#7A5B27]">
+                  {etiquetaObra}
+                </span>
+              ) : null}
+              {hasTitle ? (
+                <span className="font-read line-clamp-2 block text-sm font-medium leading-snug sm:text-base">
+                  {titulo}
+                </span>
+              ) : null}
+              {fechaFormateada ? (
+                <span className="font-read block truncate text-xs tracking-wide text-[#5C4D3C] sm:text-sm">
+                  {fechaFormateada}
+                </span>
+              ) : null}
             </span>
-          ) : null}
-          {hasTitle ? (
-            <span className="font-display line-clamp-2 block text-base leading-snug sm:text-lg">
-              {titulo}
-            </span>
-          ) : null}
-          {fechaFormateada ? (
-            <span className="font-read block truncate text-xs tracking-wide text-[#5C4D3C] sm:text-sm">
-              {fechaFormateada}
-            </span>
-          ) : null}
+          </span>
         </span>
       ) : null}
     </motion.button>

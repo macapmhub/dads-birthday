@@ -24,7 +24,7 @@ export default async function GaleriaPage() {
       <header className="mx-auto w-full max-w-6xl px-4 pb-6 pt-16 sm:px-6 sm:pt-20">
         <Link
           href="/"
-          className="group inline-flex min-h-11 items-center gap-2 font-read text-sm font-medium text-[#DFC28D] underline-offset-4 transition-colors hover:text-[#F5EFE6] hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#DFC28D]"
+          className="group inline-flex min-h-11 items-center gap-2 font-read text-sm font-medium text-[#E5C687] underline-offset-4 transition-colors hover:text-[#F7F2E8] hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#E5C687]"
         >
           <ArrowLeft
             aria-hidden="true"
@@ -32,10 +32,10 @@ export default async function GaleriaPage() {
           />
           Volver a la sala principal
         </Link>
-        <p className="font-read mt-6 text-xs font-medium uppercase tracking-[0.25em] text-[#DFC28D]">
+        <p className="font-read mt-6 text-xs font-medium uppercase tracking-[0.25em] text-[#E5C687]">
           Colección Completa · Recuerdos en Exposición
         </p>
-        <h1 className="font-display mt-3 text-balance text-3xl leading-tight text-[#F5EFE6] drop-shadow-[0_2px_12px_rgba(0,0,0,0.45)] sm:text-5xl">
+        <h1 className="font-display mt-3 text-balance text-3xl leading-tight text-[#F7F2E8] drop-shadow-[0_2px_12px_rgba(0,0,0,0.5)] sm:text-5xl">
           Catálogo de la exposición
         </h1>
         <div aria-hidden="true" className="mt-6 h-px w-28 bg-gradient-to-r from-[#B08D57] to-transparent" />

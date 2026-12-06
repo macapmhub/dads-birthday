@@ -37,7 +37,7 @@ describe('Pantalla de bienvenida: invitación a exposición privada', () => {
   it('dibuja la invitación en papel algodón con doble marco dorado, emblema y botón "Entrar a la galería"', () => {
     const { container } = render(<PantallaBienvenida />)
     const dialog = screen.getByRole('dialog')
-    expect(dialog.className).toContain('bg-[#1F1B18]/95')
+    expect(dialog.className).toContain('bg-[#1B0A0D]/95')
     const tarjeta = container.querySelector('.bg-\\[\\#F6F1E7\\].ring-1')
     expect(tarjeta).not.toBeNull()
     expect(tarjeta!.className).toContain('ring-[#B08D57]/50')
