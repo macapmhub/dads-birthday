@@ -73,5 +73,7 @@ describe('Property 16: invalid webhook signatures are rejected', () => {
     const res = await POST(makeRequest(body, sig))
     expect(res.status).toBe(200)
     expect(revalidateTag).toHaveBeenCalledTimes(1)
+    // Revalidacion inmediata: sin servir contenido viejo mientras se actualiza.
+    expect(revalidateTag).toHaveBeenCalledWith('recuerdos', { expire: 0 })
   })
 })

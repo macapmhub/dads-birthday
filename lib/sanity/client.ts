@@ -11,7 +11,10 @@ export const client = createClient({
   projectId,
   dataset,
   apiVersion,
-  useCdn: true, // CDN-backed API (Requirement 10.5)
+  // Sin CDN: el webhook revalida justo al publicar y el CDN de Sanity puede tardar unos segundos
+  // en actualizarse, con lo que la revalidacion podia volver a guardar el contenido antiguo.
+  // El sitio tiene muy poco trafico y ademas cachea con 'use cache', asi que no hace falta el CDN.
+  useCdn: false,
   token: process.env.SANITY_API_READ_TOKEN, // read-only token (Requirement 10.5)
   perspective: 'published',
 })
