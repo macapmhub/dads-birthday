@@ -54,7 +54,7 @@ describe("Hero: frase introductoria", () => {
     expect(p.className).toContain("italic");
     expect(p.className).toContain("font-display");
     const section = container.querySelector("section")!;
-    for (const c of ["pt-16", "pb-8", "sm:pt-20", "sm:pb-10"]) expect(section.className).toContain(c);
+    for (const c of ["pt-12", "pb-4", "sm:pt-14", "sm:pb-6"]) expect(section.className).toContain(c);
     expect(section.className).not.toContain("min-h-screen");
   });
 });

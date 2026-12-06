@@ -31,7 +31,7 @@ export function SeccionFinal({ config, placeholderImagen = false, firma }: Props
 
   // Dedicatoria curatorial: placa de papel marfil antiguo con firma manuscrita.
   const carta = (
-    <div className="relative border border-[#B08D57]/40 bg-[#F6F1E7] p-6 text-[#29221C] shadow-xl sm:p-10">
+    <div className="relative border border-[#B08D57]/45 bg-[#F6F1E7] p-6 text-[#29221C] shadow-xl sm:p-10">
       <span className="font-read mb-3 block text-[0.7rem] font-semibold uppercase tracking-[0.22em] text-[#7A5B27]">
         Dedicatoria
       </span>

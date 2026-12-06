@@ -109,7 +109,7 @@ export function ModalDetalle({ recuerdo, onClose, onPrev, onNext }: ModalDetalle
       {recuerdo && (
         <motion.div
           key="modal-detalle-backdrop"
-          className="fixed inset-0 z-[60] flex items-center justify-center bg-[#14110F]/85 p-2 backdrop-blur-sm sm:p-6"
+          className="fixed inset-0 z-[60] flex items-center justify-center bg-[#14080A]/85 p-2 backdrop-blur-sm sm:p-6"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}

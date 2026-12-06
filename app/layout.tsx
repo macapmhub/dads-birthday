@@ -9,6 +9,7 @@ import { cancionesQuery, TAGS } from "@/lib/sanity/queries";
 import type { Cancion } from "@/lib/sanity/types";
 import type { CSSProperties } from "react";
 import { resolverApariencia } from "@/lib/apariencia";
+import { FondoSala } from "@/components/fondo-sala";
 import { getConfiguracion } from "@/lib/sanity/fetchers";
 
 // Notas manuscritas breves y firmas.
@@ -59,6 +60,8 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
       className={`${handwritten.variable} ${reading.variable} ${display.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col overflow-x-clip" style={apariencia}>
+        {/* Pared fija detras de todo: imagen de Sanity si hay, o la pared Burdeos por defecto. */}
+        <FondoSala fondo={(apariencia as Record<string, string | undefined>)["--fondo-pared"]} />
         <ReproductorProvider songs={songs}>
           <ReproductorUI />
           {children}

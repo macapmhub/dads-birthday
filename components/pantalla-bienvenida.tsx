@@ -113,7 +113,7 @@ export function PantallaBienvenida({
       role="dialog"
       aria-modal="true"
       aria-label="Bienvenida"
-      className={`fixed inset-0 z-50 flex overflow-y-auto bg-[#1F1B18]/95 p-4 backdrop-blur-sm transition-opacity ease-out ${
+      className={`fixed inset-0 z-50 flex overflow-y-auto bg-[#1B0A0D]/95 p-4 backdrop-blur-sm transition-opacity ease-out ${
         saliendo ? 'pointer-events-none opacity-0' : 'opacity-100'
       }`}
       style={{ transitionDuration: `${DURACION_DESVANECIMIENTO_MS}ms` }}
