@@ -44,6 +44,13 @@ export function resolverContenido(
     textoBienvenida: conTexto(config?.textoPantallaBienvenida)
       ? config.textoPantallaBienvenida
       : PLACEHOLDER_BOTON_BIENVENIDA,
+    // Textos de la tarjeta de bienvenida. Sin valor (undefined) el componente usa los suyos por defecto.
+    bienvenida: {
+      etiqueta: conTexto(config?.etiquetaBienvenida) ? config.etiquetaBienvenida : undefined,
+      titulo: conTexto(config?.tituloBienvenida) ? config.tituloBienvenida : undefined,
+      subtitulo: conTexto(config?.mensajeBienvenida) ? config.mensajeBienvenida : undefined,
+      firma: conTexto(config?.firmaBienvenida) ? config.firmaBienvenida : undefined,
+    },
     // El Hero ya trae su propio titulo por defecto.
     tituloPrincipal: config?.tituloPrincipal,
     subtitulo: conTexto(config?.subtitulo) ? config.subtitulo : PLACEHOLDER_SUBTITULO_HERO,

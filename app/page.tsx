@@ -11,7 +11,10 @@ export default async function Home() {
 
   return (
     <>
-      <PantallaBienvenida textoPantallaBienvenida={contenido.textoBienvenida} />
+      <PantallaBienvenida
+        textoPantallaBienvenida={contenido.textoBienvenida}
+        {...contenido.bienvenida}
+      />
       <main className="flex flex-1 flex-col overflow-x-clip">
         <Hero tituloPrincipal={contenido.tituloPrincipal} subtitulo={contenido.subtitulo} />
         <Galeria

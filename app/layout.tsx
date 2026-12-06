@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Caveat, Plus_Jakarta_Sans, Playfair_Display } from "next/font/google";
-import { cacheTag } from "next/cache";
+import { cacheLife, cacheTag } from "next/cache";
 import "./globals.css";
 import { ReproductorProvider } from "@/components/reproductor/reproductor-provider";
 import { ReproductorUI } from "@/components/reproductor/reproductor-ui";
@@ -42,6 +42,7 @@ export const metadata: Metadata = {
 
 async function getCanciones(): Promise<Cancion[]> {
   "use cache";
+  cacheLife({ revalidate: 60 }); // ISR: ver lib/sanity/fetchers.ts
   cacheTag(TAGS.canciones);
   try {
     return (await client.fetch<Cancion[]>(cancionesQuery)) ?? [];

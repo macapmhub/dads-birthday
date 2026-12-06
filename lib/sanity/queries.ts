@@ -3,7 +3,8 @@
 export const configuracionPaginaQuery = `*[_type == "configuracionPagina"][0]{
   tituloPrincipal, subtitulo, textoPantallaBienvenida,
   tituloSeccionInferior, textoSeccionInferior, imagenSeccionInferior,
-  imagenFondo, imagenMarco, grosorMarco
+  etiquetaBienvenida, tituloBienvenida, mensajeBienvenida, firmaBienvenida,
+  imagenFondo, imagenMarco, grosorMarco, imagenCarta, grosorCarta
 }`
 
 export const recuerdosQuery = `*[_type == "recuerdo" && defined(imagen) && defined(mensaje)]

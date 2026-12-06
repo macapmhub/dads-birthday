@@ -64,8 +64,9 @@ body {
     border-style: solid;
     border-width: 68px 36px 36px 36px;
     border-color: #f6f1e7;
-    border-image-source: url("/images/carta-dedicatoria.png");
-    border-image-slice: 150 fill;
+    /* Carta subida desde /studio (--carta-imagen y --carta-corte, en %); si no hay, la de por defecto. */
+    border-image-source: var(--carta-imagen, url("/images/carta-dedicatoria.png"));
+    border-image-slice: var(--carta-corte, 150) fill;
     border-image-width: 100px;
     border-image-repeat: stretch;
     background-color: #f6f1e7;

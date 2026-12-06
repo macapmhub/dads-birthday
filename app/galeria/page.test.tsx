@@ -3,7 +3,7 @@ import { cleanup, render, screen } from '@testing-library/react'
 
 const fetchMock = vi.hoisted(() => vi.fn())
 
-vi.mock('next/cache', () => ({ cacheTag: vi.fn() }))
+vi.mock('next/cache', () => ({ cacheTag: vi.fn(), cacheLife: vi.fn() }))
 vi.mock('@/lib/sanity/client', () => ({ client: { fetch: fetchMock } }))
 
 import GaleriaPage from './page'

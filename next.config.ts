@@ -1,3 +1,4 @@
+import path from "node:path";
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
@@ -16,6 +17,9 @@ const nextConfig: NextConfig = {
     ];
   },
   turbopack: {
+    // Raiz del proyecto explicita: evita el aviso por un package-lock.json fuera del repo
+    // (p. ej. en la carpeta de usuario) que Next intentaria usar como raiz.
+    root: path.resolve(__dirname),
     rules: {
       "*.css": {
         loaders: ["@tailwindcss/turbopack"],

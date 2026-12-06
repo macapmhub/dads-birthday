@@ -51,6 +51,32 @@ describe('resolverContenido: datos de ejemplo', () => {
     expect(resolverContenido({ subtitulo: 'Mío' }, []).subtitulo).toBe('Mío')
   })
 
+  it('los textos de la tarjeta de bienvenida vienen de Sanity; los vacíos quedan sin valor (usa el defecto)', () => {
+    const c = resolverContenido(
+      {
+        etiquetaBienvenida: 'Una sala para ti',
+        tituloBienvenida: 'Para Papá',
+        mensajeBienvenida: 'Pasa, mira.',
+        firmaBienvenida: 'Tu hija',
+      },
+      [],
+    )
+    expect(c.bienvenida).toEqual({
+      etiqueta: 'Una sala para ti',
+      titulo: 'Para Papá',
+      subtitulo: 'Pasa, mira.',
+      firma: 'Tu hija',
+    })
+    const vacio = resolverContenido({ etiquetaBienvenida: '  ', tituloBienvenida: '' }, [])
+    expect(vacio.bienvenida).toEqual({
+      etiqueta: undefined,
+      titulo: undefined,
+      subtitulo: undefined,
+      firma: undefined,
+    })
+    expect(resolverContenido(null, null).bienvenida.titulo).toBeUndefined()
+  })
+
   it('texto de bienvenida en blanco cuenta como vacío', () => {
     const c = resolverContenido({ textoPantallaBienvenida: '   ' }, [])
     expect(c.textoBienvenida).toBe(PLACEHOLDER_BOTON_BIENVENIDA)
