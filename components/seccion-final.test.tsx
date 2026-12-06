@@ -142,6 +142,81 @@ describe("SeccionFinal: maqueta de ejemplo", () => {
     expect(container.querySelector(".md\\:col-span-5")).not.toBeNull();
   });
 
+  it("la foto real se muestra entera con su proporción original, sin recorte", () => {
+    for (const [ref, w, h] of [
+      ["image-abc123-800x600-jpg", "800", "600"], // horizontal
+      ["image-def456-600x800-png", "600", "800"], // vertical
+    ] as const) {
+      const { container, unmount } = render(
+        <SeccionFinal
+          config={{
+            textoSeccionInferior: texto,
+            imagenSeccionInferior: { asset: { _ref: ref }, alt: "Familia" } as never,
+          }}
+        />,
+      );
+      const img = container.querySelector("img")!;
+      expect(img.getAttribute("width")).toBe(w);
+      expect(img.getAttribute("height")).toBe(h);
+      expect(img.className).not.toContain("object-cover");
+      expect(container.querySelector(".aspect-\\[3\\/4\\]")).toBeNull();
+      unmount();
+    }
+  });
+
+  const bloque = (key: string, text: string): PortableTextBlock => ({
+    _type: "block",
+    _key: key,
+    style: "normal",
+    markDefs: [],
+    children: [{ _type: "span", _key: `s${key}`, text, marks: [] }],
+  });
+
+  it("la carta usa .carta-dedicatoria, sin alturas fijas, y el emoji de corazón pasa a icono", () => {
+    const { container } = render(
+      <SeccionFinal
+        config={{
+          tituloSeccionInferior: "Feliz cumpleaños, papá ❤️",
+          textoSeccionInferior: [bloque("a", "Hola papá"), bloque("b", "Feliz cumpleaños. ❤️")],
+        }}
+      />,
+    );
+    const carta = container.querySelector(".carta-dedicatoria")!;
+    expect(carta).not.toBeNull();
+    expect(carta.className).not.toMatch(/(^|\s)(h-|max-h-|min-h-)/);
+    expect(container.textContent).not.toMatch(/[❤♥]/u);
+    const h2 = container.querySelector("h2")!;
+    expect(h2.textContent).toBe("Feliz cumpleaños, papá");
+    expect(h2.querySelector("svg")).not.toBeNull();
+    const ps = container.querySelectorAll("p");
+    expect(ps).toHaveLength(2);
+    expect(ps[1].textContent).toBe("Feliz cumpleaños. ");
+    expect(ps[1].querySelector("svg")).not.toBeNull();
+  });
+
+  it("el cierre «Con todo mi amor…» del texto se muestra como firma manuscrita, sin repetirse", () => {
+    const { container } = render(
+      <SeccionFinal
+        config={{
+          textoSeccionInferior: [bloque("a", "Hola papá"), bloque("b", "Con todo mi amor, tu hija, Maquita.")],
+        }}
+      />,
+    );
+    expect(container.querySelectorAll("p")).toHaveLength(1);
+    const firma = container.querySelector(".font-hand")!;
+    expect(firma.textContent).toBe("Con todo mi amor, tu hija, Maquita.");
+    expect(container.textContent!.match(/Con todo mi amor/g)).toHaveLength(1);
+  });
+
+  it("sin cierre en el texto usa la prop firma o la firma por defecto", () => {
+    const base = { textoSeccionInferior: [bloque("a", "Hola papá")] };
+    const por_defecto = render(<SeccionFinal config={base} />);
+    expect(por_defecto.container.querySelector(".font-hand")!.textContent).toBe("Con todo mi amor, tu hija");
+    por_defecto.unmount();
+    const propia = render(<SeccionFinal config={base} firma="Tu Maqui" />);
+    expect(propia.container.querySelector(".font-hand")!.textContent).toBe("Tu Maqui");
+  });
+
   it("por defecto no dibuja el cuadro gris (sección centrada sin foto)", () => {
     const { container } = render(<SeccionFinal config={{ textoSeccionInferior: texto }} />);
     expect(container.textContent).not.toContain("Foto pendiente");

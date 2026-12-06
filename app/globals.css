@@ -52,6 +52,38 @@ body {
   }
 
   /*
+   * Carta de dedicatoria (public/images/carta-dedicatoria.png, 555x620) con border-image 9-slice.
+   * - slice 150: cada esquina (sello de lacre + filigrana) mide <= 150 px del PNG, asi que
+   *   queda entera y fija; el papel del centro y de los lados se estira segun el largo del texto.
+   * - border-width = margen reservado al texto (tus medidas: 68/36 movil, 82/44 escritorio).
+   *   border-image-width dibuja las esquinas mas grandes que ese margen (sin deformarlas);
+   *   el padding aparta el texto de las filigranas.
+   * - Fallback sin imagen: papel marfil con filete de bronce (el filete queda tapado por la imagen).
+   */
+  .carta-dedicatoria {
+    border-style: solid;
+    border-width: 68px 36px 36px 36px;
+    border-color: #f6f1e7;
+    border-image-source: url("/images/carta-dedicatoria.png");
+    border-image-slice: 150 fill;
+    border-image-width: 100px;
+    border-image-repeat: stretch;
+    background-color: #f6f1e7;
+    background-clip: padding-box;
+    box-shadow: inset 0 0 0 2px rgb(176 141 87 / 0.6), inset 0 0 0 3px rgb(176 141 87 / 0.3);
+    filter: drop-shadow(0 16px 32px rgba(0, 0, 0, 0.55));
+    padding: 2.75rem 0.75rem 4.5rem;
+  }
+
+  @media (min-width: 40rem) {
+    .carta-dedicatoria {
+      border-width: 82px 44px 44px 44px;
+      border-image-width: 130px;
+      padding: 3.75rem 1.25rem 6rem;
+    }
+  }
+
+  /*
    * Placa museografica adaptable (public/images/placa-museo.png) con border-image:
    * las esquinas biseladas y los 4 remaches se conservan y el centro de papel marfil
    * se estira a cualquier largo de texto. slice 60 = tamano de la esquina en px del PNG (640x319).

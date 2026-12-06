@@ -6,7 +6,7 @@ import { sortRecuerdos } from '@/lib/sort-recuerdos'
 import { chunkIntoRows } from './chunk-rows'
 
 /** Lee el tamano de la foto del id del asset (image-<hash>-<ancho>x<alto>-<ext>) y aplica el recorte. */
-function dimensiones(imagen: Recuerdo['imagen']): { imageWidth?: number; imageHeight?: number } {
+export function dimensiones(imagen: Recuerdo['imagen']): { imageWidth?: number; imageHeight?: number } {
   const m = /-(\d+)x(\d+)-[a-z0-9]+$/i.exec(imagen?.asset?._ref ?? '')
   if (!m) return {}
   let w = Number(m[1])
