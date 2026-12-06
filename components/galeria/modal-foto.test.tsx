@@ -51,15 +51,22 @@ describe('Modal: foto completa y sin franjas', () => {
     expect(img.getAttribute('width')).toBe('3000')
     expect(img.getAttribute('height')).toBe('4000')
     expect(img.className).toContain('object-contain')
-    expect(img.className).toContain('max-h-[55vh]')
+    expect(img.className).toContain('max-h-[44vh]')
+    expect(img.className).toContain('sm:max-h-[48vh]')
     expect(img.className).toContain('w-auto')
     expect(img.className).not.toContain('object-cover')
-    expect(dialog.className).toContain('w-[94vw]')
-    expect(dialog.className).toContain('max-w-3xl')
-    expect(dialog.querySelector('.max-h-\\[90vh\\].overflow-y-auto')).not.toBeNull()
-    const titulo = dialog.querySelector('h2')!
-    expect(titulo.className).toContain('font-display')
-    expect(titulo.className).toContain('italic')
-    expect(dialog.textContent).toContain('Ficha de la obra')
+    // Ventana acotada: no ocupa toda la pantalla.
+    for (const c of ['w-full', 'max-w-lg', 'sm:max-w-xl', 'max-h-[90vh]', 'overflow-hidden', 'bg-[#2A0F13]']) {
+      expect(dialog.className).toContain(c)
+    }
+    expect(dialog.parentElement!.className).toContain('bg-black/75')
+    expect(dialog.parentElement!.className).toContain('backdrop-blur-sm')
+    // Cuadro con marco ornamentado y placa museografica con la dedicatoria.
+    expect(dialog.querySelector('.marco-museo-ornamentado')).not.toBeNull()
+    const placa = dialog.querySelector('.placa-museo')!
+    expect(placa).not.toBeNull()
+    expect(placa.querySelector('.max-h-\\[16vh\\].overflow-y-auto')).not.toBeNull()
+    expect(placa.textContent).toContain('Mi foto')
+    expect(dialog.querySelector('h2')!.textContent).toBe('Mi foto')
   })
 })

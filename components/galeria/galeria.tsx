@@ -118,6 +118,7 @@ export function Galeria({
 
       <ModalDetalle
         recuerdo={selected}
+        numero={variante === 'completa' && selectedIndex >= 0 ? selectedIndex + 1 : undefined}
         onClose={handleClose}
         onPrev={items.length > 1 ? handlePrev : undefined}
         onNext={items.length > 1 ? handleNext : undefined}
